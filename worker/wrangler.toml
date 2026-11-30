@@ -46,4 +46,4 @@ vars = { CALENDAR_TTL_SECONDS = "900" }
 # and put the returned id here.
 [[previews.kv_namespaces]]
 binding = "CACHE"
-id = "REPLACE_WITH_PREVIEW_KV_ID"
+id = "d70a0373a2d8400ca5cdf7324381d6d0"
