@@ -1,181 +1,119 @@
 /*
-  Shared look for index.html and kreis.html.
+  Shared look for index.html and kreis.html, on top of /vendor/98/98.css
+  (https://github.com/jdan/98.css): each page is one Windows 98 window on a teal desktop.
 
-  A deep lake blue on white, and everything else quiet so the chosen Kreis carries the
-  page.
-  One typeface, Archivo, used across its width axis: condensed and heavy for district
-  numbers and headings, normal width for reading.
+  The pixel font is drawn on an 11 px grid, so the whole page is scaled rather than
+  the font sizes changed: zoom 2 on large screens, 1.75 on phones. On phones that
+  makes text about 19 px, roughly normal reading size, and keeps form fields above the
+  16 px below which iPhone Safari zooms in when you tap them.
 */
 
-@font-face {
-  font-family: "Archivo";
-  src: url("/fonts/archivo.woff") format("woff");
-  font-weight: 400 800;
-  font-stretch: 62% 100%;
-  font-display: swap;
-}
-
-:root {
-  color-scheme: light dark;
-  --paper: #ffffff;
-  --ink: #15303f;          /* deep lake */
-  --ink-soft: #4f6572;
-  --rule: #d5dfe4;
-  --lake: #dcebf2;         /* lake blue, for quiet fills */
-  --link: #0f5f86;
-  --focus: #0f5f86;
-
-  --measure: 40rem;
-  --wide: 52rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0d1c24;
-    --ink: #e4eef2;
-    --ink-soft: #9bb0bb;
-    --rule: #26404d;
-    --lake: #15303d;
-    --link: #8fd0ef;
-    --focus: #8fd0ef;
-  }
-}
-
-* { box-sizing: border-box; }
-
-html { -webkit-text-size-adjust: 100%; }
+html { zoom: 1.75; }
+@media (min-width: 760px) { html { zoom: 2; } }
 
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: "Archivo", system-ui, sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.55;
-  font-variant-numeric: tabular-nums;
+  min-height: 100vh;
+  padding: 16px 8px 24px;
+  box-sizing: border-box;
+  background: #008080;
+  font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+  -webkit-font-smoothing: none;
+  font-size: 11px;
+  line-height: 1.45;
 }
 
-a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Phones: less teal around the window, so the zoomed content keeps its width. */
+@media (max-width: 759px) {
+  body { padding: 6px 3px 12px; }
+  .window-body { margin: 6px; }
+  fieldset { padding-left: 6px; padding-right: 6px; }
+}
 
-.page {
-  max-width: var(--wide);
+.window {
+  max-width: 460px;
   margin: 0 auto;
-  padding: 1.25rem 1.25rem 3rem;
 }
 
-/* Masthead: site name left, language right. */
-.masthead {
+/* 98.css draws group boxes with a 5 px SVG border-image. Safari slices it unevenly
+   once the page is zoomed (gaps and half-drawn sides on iPhone), so draw the same
+   etched line with a plain border and a white shadow instead. */
+fieldset {
+  border: 1px solid var(--button-shadow);
+  border-image: none;
+  min-width: 0;  /* fieldsets default to min-content and would push past narrow screens */
+  box-shadow: inset 1px 1px var(--button-highlight), 1px 1px var(--button-highlight);
+}
+
+.window-body > * + * { margin-top: 10px; }
+.window-body p { margin: 0 0 6px; }
+.title-bar .title-bar-text { margin: 0; font-size: 11px; }
+.window-body .headline {
+  margin: 4px 0 6px;
+  font-size: 22px;   /* two screen pixels per font pixel */
+  line-height: 1.1;
+  font-weight: bold;
+}
+.window-body h2 { margin: 0; font-size: 11px; font-weight: bold; }
+
+a { color: var(--link-blue); }
+a:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+
+/* Language: two small buttons at the top of the window body. */
+.toolbar {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: .9rem;
-  border-bottom: 1px solid var(--rule);
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
 }
-.masthead .site {
-  font-weight: 700;
-  font-stretch: 75%;
-  font-size: 1.05rem;
-  color: var(--ink);
-  text-decoration: none;
-  letter-spacing: .01em;
-}
-.masthead .site:hover { text-decoration: underline; }
-
-.lang { display: flex; gap: .15rem; }
+.lang { display: flex; gap: 2px; }
 .lang a {
-  min-width: 2.75rem;
-  min-height: 2.25rem;
-  display: inline-grid;
-  place-items: center;
-  font-weight: 600;
-  font-size: .9rem;
-  color: var(--ink-soft);
+  display: inline-block;
+  min-width: 28px;
+  padding: 3px 6px;
+  text-align: center;
+  color: var(--text-color);
   text-decoration: none;
-  border-radius: .3rem;
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
 }
-.lang a:hover { color: var(--ink); background: var(--lake); }
-.lang a[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
+.lang a[aria-current="page"] {
+  box-shadow: var(--border-sunken-outer), var(--border-sunken-inner);
+  background: repeating-conic-gradient(var(--surface) 0% 25%, #fff 0% 50%) 0 0 / 2px 2px;
+}
 
 .lang-hint {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .25rem 1rem;
-  margin: 1rem 0 0;
-  padding: .65rem .9rem;
-  background: var(--lake);
-  font-size: .95rem;
+  gap: 4px 10px;
+  padding: 6px 8px;
+  background: #ffffe1;  /* tooltip yellow */
+  border: 1px solid #000;
 }
 .lang-hint[hidden] { display: none; }
-.lang-hint button {
-  margin-left: auto;
-  min-width: 2.25rem;
-  min-height: 2.25rem;
-  border: 0;
-  background: transparent;
-  color: var(--ink-soft);
-  font: inherit;
-  cursor: pointer;
-}
+.lang-hint button { min-width: 23px; margin-left: auto; padding: 0 6px; }
 
-/* Type scale: 1.0625rem body, steps of roughly a fourth. */
-h1 {
-  margin: 2.25rem 0 .6rem;
-  font-size: clamp(2.3rem, 6.5vw, 3.6rem);
-  line-height: .98;
-  font-weight: 800;
-  font-stretch: 68%;
-  letter-spacing: -.005em;
-  max-width: 16ch;
-  text-wrap: balance;
-}
-h2 {
-  margin: 0 0 .75rem;
-  font-size: 1.35rem;
-  line-height: 1.15;
-  font-weight: 700;
-  font-stretch: 80%;
-}
-p { margin: 0 0 1rem; }
-.lead { max-width: var(--measure); color: var(--ink-soft); font-size: 1.15rem; }
-/* Title and lead side by side when there's room, so the title doesn't sit next to a gap. */
-@media (min-width: 52rem) {
-  .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: end; margin-top: 2.25rem; }
-  .intro h1 { margin: 0; }
-  .intro .lead { margin: 0 0 .3rem; }
-}
-.small { color: var(--ink-soft); font-size: .92rem; }
-
-/* Buttons. */
-.button {
+/* Links that act as buttons get the 98 button look. */
+a.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.9rem;
-  padding: .55rem 1.1rem;
-  border: 2px solid var(--ink);
-  border-radius: .35rem;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 600;
+  box-sizing: border-box;
+  min-width: 75px;
+  min-height: 23px;
+  padding: 0 12px;
+  color: var(--text-color);
   text-decoration: none;
-  cursor: pointer;
+  background: var(--surface);
+  box-shadow: var(--border-raised-outer), var(--border-raised-inner);
 }
-.button:hover { background: var(--lake); }
-.button.primary { background: var(--ink); color: var(--paper); }
-.button.primary:hover { background: var(--link); border-color: var(--link); }
+a.button.default { box-shadow: var(--default-button-border-raised-outer), var(--default-button-border-raised-inner); }
+a.button:active { box-shadow: var(--border-sunken-outer), var(--border-sunken-inner); padding: 1px 11px 0 13px; }
+a.button:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
 
-.page > footer {
-  margin-top: 3.5rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--rule);
-  color: var(--ink-soft);
-  font-size: .88rem;
-  max-width: var(--wide);
-}
-.page > footer p { max-width: var(--measure); margin-bottom: .5rem; }
-.page > footer ul { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+.small { color: #404040; }
+
+.status-bar { margin-top: 2px; flex-wrap: wrap; }
+.status-bar-field { white-space: nowrap; }
+.status-bar-field a { color: var(--text-color); }

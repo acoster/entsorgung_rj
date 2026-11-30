@@ -12,99 +12,85 @@
 <link rel="alternate" hreflang="en" href="https://entsorgung-rappi.coster.li/en/kreis">
 <link rel="alternate" hreflang="x-default" href="https://entsorgung-rappi.coster.li/kreis">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/archivo.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/vendor/98/98.css">
 <link rel="stylesheet" href="/site.css">
 <style>
-  /* Page-specific; shared tokens and components are in /site.css. */
-  .plz { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
-  .search { position: relative; max-width: var(--measure); }
-  .search input {
-    width: 100%;
-    min-height: 3.4rem;
-    padding: .7rem 1rem;
-    border: 2px solid var(--ink);
-    border-radius: .35rem;
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: 1.15rem;
-  }
-  .search input:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .plz { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; padding: 0; list-style: none; }
+  .search { position: relative; }
+  .search input { width: 100%; box-sizing: border-box; height: 23px; }
+  /* Suggestions look like a 98 list box. */
   ul.suggest {
-    list-style: none; margin: .3rem 0 0; padding: .25rem; position: absolute; z-index: 10;
-    left: 0; right: 0; background: var(--paper); border: 1px solid var(--rule);
-    border-radius: .35rem; box-shadow: 0 10px 30px rgba(21, 48, 63, .16); max-height: 20rem; overflow: auto;
+    list-style: none;
+    margin: 2px 0 0;
+    padding: 2px;
+    position: absolute;
+    z-index: 10;
+    left: 0;
+    right: 0;
+    max-height: 200px;
+    overflow: auto;
+    background: #fff;
+    box-shadow: var(--border-field);
   }
   ul.suggest:empty { display: none; }
-  ul.suggest li { padding: .65rem .75rem; border-radius: .25rem; cursor: pointer; }
-  ul.suggest li[aria-selected="true"], ul.suggest li:hover { background: var(--lake); }
-  ul.suggest li.note { color: var(--ink-soft); cursor: default; background: none; font-size: .95rem; }
+  ul.suggest li { padding: 2px 4px; cursor: default; }
+  ul.suggest li[aria-selected="true"], ul.suggest li:hover { background: var(--dialog-blue); color: #fff; }
+  ul.suggest li.note { color: #404040; background: none; }
 
-  .result { margin-top: 2rem; max-width: var(--measure); }
   .result[hidden] { display: none; }
-  .result .addr { color: var(--ink-soft); margin-bottom: .4rem; }
-  .result .kreis {
-    display: inline-block;
-    margin-bottom: 1rem;
-    padding: .1em .3em .05em;
-    background: var(--ink);
-    color: var(--paper);
-    border-radius: .3rem;
-    font-size: clamp(3rem, 12vw, 5rem);
-    line-height: 1;
-    font-weight: 800;
-    font-stretch: 62%;
-  }
-  .result .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-  .msg { margin-top: 1rem; padding: .7rem .9rem; border-left: 4px solid; font-size: .95rem; }
-  .msg.warn { border-color: #c98a00; background: #fff6dd; color: #4d3500; }
-  .msg.err { border-color: #b3261e; background: #fdeceb; color: #5c1410; }
-  @media (prefers-color-scheme: dark) {
-    .msg.warn { background: #3a2e12; color: #f3dca0; }
-    .msg.err { background: #3d1b19; color: #f5c2be; }
-  }
+  .result .kreis { margin: 2px 0 8px; font-size: 22px; font-weight: bold; line-height: 1.1; }
+  .result .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .msg { margin: 8px 0 0; padding: 6px 8px; border: 1px solid #000; }
+  .msg.warn { background: #ffffe1; }
+  .msg.err { background: #fff; color: #800000; }
 </style>
 </head>
 <body>
-<div class="page">
-  <header class="masthead">
-    <a class="site" href="/" data-en-href="/en/" data-i18n="site">Inoffizieller Abfuhrkalender für Rapperswil-Jona</a>
-    <nav class="lang" aria-label="Sprache / Language">
-      <a href="/kreis" hreflang="de" lang="de" data-lang="de" aria-current="page" data-en-aria-current="">DE</a>
-      <a href="/en/kreis" hreflang="en" lang="en" data-lang="en" data-en-aria-current="page">EN</a>
-    </nav>
-  </header>
-  <p class="lang-hint" id="lang-hint" hidden></p>
-
-  <main>
-    <h1 data-i18n="title">Welcher Kreis?</h1>
-    <p class="lead" data-i18n="lead">Geben Sie Ihre Adresse in Rapperswil-Jona ein, um Ihren Entsorgungskreis zu finden.</p>
-
-    <ul class="plz small" aria-label="Postleitzahlen" data-i18n-aria="plzLabel">
-      <li>8640 Rapperswil</li><li>8645 Jona</li><li>8646 Wagen</li><li>8715 Bollingen</li>
-    </ul>
-
-    <div class="search">
-      <input id="q" type="search" autocomplete="off" spellcheck="false"
-             placeholder="z.B. Neue Jonastrasse 59" data-i18n-placeholder="placeholder"
-             aria-label="Adresse" data-i18n-aria="addressLabel"
-             role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
-      <ul id="suggest" class="suggest" role="listbox"></ul>
+<main class="window">
+  <div class="title-bar">
+    <h1 class="title-bar-text" data-i18n="windowTitle">Kreis-Suche</h1>
+    <div class="title-bar-controls">
+      <button class="close" type="button" id="close-button" aria-label="Zurück zum Kalender" data-i18n-aria="back"></button>
     </div>
+  </div>
+  <div class="window-body">
+    <div class="toolbar">
+      <nav class="lang" aria-label="Sprache / Language">
+        <a href="/kreis" hreflang="de" lang="de" data-lang="de" aria-current="page" data-en-aria-current="">DE</a>
+        <a href="/en/kreis" hreflang="en" lang="en" data-lang="en" data-en-aria-current="page">EN</a>
+      </nav>
+    </div>
+    <p class="lang-hint" id="lang-hint" hidden></p>
 
-    <section id="result" class="result" hidden aria-live="polite"></section>
-  </main>
+    <p class="headline" data-i18n="title">Welcher Kreis?</p>
+    <p data-i18n="lead">Geben Sie Ihre Adresse in Rapperswil-Jona ein, um Ihren Entsorgungskreis zu finden.</p>
 
-  <footer>
-    <p data-i18n="disclaimer">Inoffizielles Projekt. Die Kreisgrenzen stammen aus dem offiziellen Plan der Stadt
+    <fieldset>
+      <legend data-i18n="addressLabel">Adresse</legend>
+      <div class="search">
+        <input id="q" type="search" autocomplete="off" spellcheck="false"
+               placeholder="z.B. Neue Jonastrasse 59" data-i18n-placeholder="placeholder"
+               aria-label="Adresse" data-i18n-aria="addressLabel"
+               role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+        <ul id="suggest" class="suggest" role="listbox"></ul>
+      </div>
+      <ul class="plz small" aria-label="Postleitzahlen" data-i18n-aria="plzLabel" style="margin-top: 8px">
+        <li>8640 Rapperswil</li><li>8645 Jona</li><li>8646 Wagen</li><li>8715 Bollingen</li>
+      </ul>
+    </fieldset>
+
+    <fieldset id="result" class="result" hidden aria-live="polite"></fieldset>
+
+    <p class="small" data-i18n="disclaimer">Inoffizielles Projekt. Die Kreisgrenzen stammen aus dem offiziellen Plan der Stadt
     und können um einige Meter abweichen; massgebend ist der offizielle Plan.</p>
-    <ul>
-      <li><a href="https://www.rapperswil-jona.ch/abfallkreise" target="_blank" rel="noopener" data-i18n="plan">Offizieller Kreisplan</a></li>
-      <li><span data-i18n="addressData">Adressdaten:</span> <a href="https://www.geo.admin.ch" target="_blank" rel="noopener">geo.admin.ch</a></li>
-      <li><a href="https://github.com/acoster/entsorgung_rj" data-i18n="source">Quellcode auf GitHub</a></li>
-    </ul>
-  </footer>
-</div>
+    <p class="small"><span data-i18n="addressData">Adressdaten:</span> <a href="https://www.geo.admin.ch" target="_blank" rel="noopener">geo.admin.ch</a></p>
+  </div>
+  <div class="status-bar">
+    <p class="status-bar-field"><a href="/" data-en-href="/en/" data-i18n="calendarLink">Zum Abfuhrkalender</a></p>
+    <p class="status-bar-field"><a href="https://www.rapperswil-jona.ch/abfallkreise" target="_blank" rel="noopener" data-i18n="plan">Offizieller Kreisplan</a></p>
+    <p class="status-bar-field"><a href="https://github.com/acoster/entsorgung_rj">GitHub</a></p>
+  </div>
+</main>
 
 <script src="/site.js"></script>
 <script>
@@ -120,6 +106,10 @@
     de: {
       site: "Inoffizieller Abfuhrkalender für Rapperswil-Jona",
       title: "Welcher Kreis?",
+      windowTitle: "Kreis-Suche",
+      calendarLink: "Zum Abfuhrkalender",
+      back: "Zurück zum Kalender",
+      result: "Ergebnis",
       lead: "Geben Sie Ihre Adresse in Rapperswil-Jona ein, um Ihren Entsorgungskreis zu finden.",
       plzLabel: "Postleitzahlen",
       placeholder: "z.B. Neue Jonastrasse 59",
@@ -128,7 +118,6 @@
         + "und können um einige Meter abweichen; massgebend ist der offizielle Plan.",
       plan: "Offizieller Kreisplan",
       addressData: "Adressdaten:",
-      source: "Quellcode auf GitHub",
       noMatch: "Keine passende Adresse in Rapperswil-Jona gefunden.",
       offline: "Die Adresssuche ist gerade nicht erreichbar.",
       dataError: "Die Kreisdaten konnten nicht geladen werden. Bitte später erneut versuchen.",
@@ -141,6 +130,10 @@
     en: {
       site: "Unofficial waste collection calendar for Rapperswil-Jona",
       title: "Which district am I in?",
+      windowTitle: "District lookup",
+      calendarLink: "Collection calendar",
+      back: "Back to the calendar",
+      result: "Result",
       lead: "Enter your address in Rapperswil-Jona to find your waste collection district (Kreis).",
       plzLabel: "Postcodes",
       placeholder: "e.g. Neue Jonastrasse 59",
@@ -149,7 +142,6 @@
         + "and may be off by a few metres; the official map is authoritative.",
       plan: "Official district map",
       addressData: "Address data:",
-      source: "Source code on GitHub",
       noMatch: "No matching address found in Rapperswil-Jona.",
       offline: "Address search is currently unavailable.",
       dataError: "Could not load the district data. Please try again later.",
@@ -290,7 +282,7 @@
   }
 
   function show(it) {
-    out.replaceChildren();
+    out.replaceChildren(Object.assign(document.createElement("legend"), { textContent: t("result") }));
     out.hidden = false;
     const addr = document.createElement("div");
     addr.className = "addr";
@@ -312,7 +304,7 @@
     const actions = Object.assign(document.createElement("div"), { className: "actions" });
     nums.forEach((n, i) => {
       const a = document.createElement("a");
-      a.className = i === 0 ? "button primary" : "button";
+      a.className = i === 0 ? "button default" : "button";
       a.href = `${lang === "en" ? "/en/" : "/"}#kreis-${n}`;
       a.textContent = t("subscribe", n);
       actions.append(a);
@@ -330,6 +322,9 @@
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   initLanguage();
+  document.getElementById("close-button").addEventListener("click", () => {
+    location.href = lang === "en" ? "/en/" : "/";
+  });
 })();
 
 </script>

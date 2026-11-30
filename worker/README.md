@@ -25,11 +25,15 @@ includes all categories. Unknown categories return `400`.
 
 The landing page is a static file, [`public/index.html`](./public/index.html), served
 via Workers static assets, alongside [`public/sitemap.xml`](./public/sitemap.xml) and
-[`public/robots.txt`](./public/robots.txt). Both pages share
-[`public/site.css`](./public/site.css) (colours, type, layout) and
-[`public/site.js`](./public/site.js) (loading `kreise.geojson` and the
-language switch). The typeface is Archivo (SIL Open Font License, see `public/fonts/OFL.txt`),
-self-hosted and subset to Latin. The pages, sitemap and robots.txt hard-code
+[`public/robots.txt`](./public/robots.txt). Both pages are a Windows 98 window, built with
+[98.css](https://github.com/jdan/98.css) (MIT) and its pixel font, the "MS Sans Serif"
+FontStruction by "lou" ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)).
+Both are self-hosted under [`public/vendor/98/`](./public/vendor/98/), with their licences.
+`python -m tools.vendor_98css <98.css checkout>` rebuilds them: it inlines the icons, which
+98.css's own build does with Node, and adds the glyphs the pixel font lacks (ä ö ü Ä Ö Ü
+« » → ✓). Our own additions are in [`public/site.css`](./public/site.css); the pages share
+[`public/site.js`](./public/site.js) (loading `kreise.geojson` and the language switch).
+The pages, sitemap and robots.txt hard-code
 `https://entsorgung-rappi.coster.li`; change them if you deploy elsewhere. It is delivered from the edge without running the Python Worker;
 any path that isn't a file (e.g. `/2.ics`) falls through to the Worker.
 
