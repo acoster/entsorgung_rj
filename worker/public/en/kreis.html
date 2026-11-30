@@ -46,8 +46,8 @@
     display: inline-block;
     margin-bottom: 1rem;
     padding: .1em .3em .05em;
-    background: var(--kc);
-    color: var(--kc-on);
+    background: var(--ink);
+    color: var(--paper);
     border-radius: .3rem;
     font-size: clamp(3rem, 12vw, 5rem);
     line-height: 1;
@@ -294,7 +294,6 @@
     addr.className = "addr";
     addr.textContent = it.label;
     out.append(addr);
-    useKreisColour(0);
     if (!kreise) { message("err", t("dataError")); return; }
 
     const pt = [it.lon, it.lat];
@@ -306,7 +305,6 @@
     big.className = "kreis";
     big.textContent = nums.map((n) => t("district", n)).join(" / ");
     out.append(big);
-    useKreisColour(nums[0]);
 
     // Hand over to the calendar page; index.html selects the district from #kreis-N.
     const actions = Object.assign(document.createElement("div"), { className: "actions" });

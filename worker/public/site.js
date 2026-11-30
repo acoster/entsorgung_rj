@@ -1,4 +1,4 @@
-// Shared by index.html and kreis.html: district data and colours, and the language switch.
+// Shared by index.html and kreis.html: district data and the language switch.
 
 // ---- District polygons ---------------------------------------------------------
 // /kreise.geojson, fetched once per page.
@@ -10,18 +10,6 @@ const Kreise = (() => {
   }));
   return { load };
 })();
-
-// Paint the page in a district's colour (buttons, headings, rules).
-function useKreisColour(n) {
-  const root = document.documentElement.style;
-  if (n) {
-    root.setProperty("--kc", `var(--k${n})`);
-    root.setProperty("--kc-on", `var(--k${n}-on)`);
-  } else {
-    root.removeProperty("--kc");
-    root.removeProperty("--kc-on");
-  }
-}
 
 // ---- Language switching ----------------------------------------------------------
 // Pages: "/" + "/kreis" (German) and "/en/" + "/en/kreis" (English), each with its own

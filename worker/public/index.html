@@ -34,21 +34,24 @@
     justify-content: space-between;
     min-height: 4.4rem;
     padding: .45rem .6rem .35rem;
+    border: 2px solid var(--rule);
     border-radius: .3rem;
     cursor: pointer;
     line-height: 1;
   }
   .district-label .w { font-size: .78rem; font-weight: 600; }
   .district-label .n { font-size: 2.3rem; font-weight: 800; font-stretch: 62%; }
-  .district-label:hover { filter: brightness(1.06) saturate(1.05); }
+  .district-label .w { color: var(--ink-soft); }
+  .district-label:hover { border-color: var(--ink); }
   .districts input:focus-visible + .district-label { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .districts input:checked + .district-label { box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--ink); }
+  .districts input:checked + .district-label { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .districts input:checked + .district-label .w { color: inherit; }
   .find-district { margin: 1rem 0 0; }
 
   .panel {
     margin-top: 2.5rem;
     padding-top: 1.25rem;
-    border-top: 6px solid var(--kc);
+    border-top: 6px solid var(--ink);
     max-width: var(--measure);
   }
   .panel[hidden] { display: none; }
@@ -56,8 +59,8 @@
   .panel .district-name {
     display: inline-block;
     padding: 0 .3em;
-    background: var(--kc);
-    color: var(--kc-on);
+    background: var(--ink);
+    color: var(--paper);
     border-radius: .2rem;
   }
   .categories { border: 0; margin: 0 0 1.25rem; padding: 0; }
@@ -351,8 +354,6 @@
       htmlFor: `k${n}`, className: "district-label",
     });
     label.dataset.n = String(n);
-    label.style.background = `var(--k${n})`;
-    label.style.color = `var(--k${n}-on)`;
     input.addEventListener("change", () => select(n, true));
     row.append(input, label);
   }
@@ -373,7 +374,6 @@
       el.textContent = t("district")(n);
     });
     panel.hidden = false;
-    useKreisColour(n);
     if (remember) {
       history.replaceState(null, "", `#kreis-${n}`);
       try { localStorage.setItem("kreis", String(n)); } catch {}

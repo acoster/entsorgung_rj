@@ -1,9 +1,8 @@
 /*
   Shared look for index.html and kreis.html.
 
-  Each Kreis keeps the colour it has on the city's printed map (Abfallkreise PDF), the
-  lake gives the base blue, and everything else stays quiet so the chosen Kreis carries
-  the page.
+  A deep lake blue on white, and everything else quiet so the chosen Kreis carries the
+  page.
   One typeface, Archivo, used across its width axis: condensed and heavy for district
   numbers and headings, normal width for reading.
 */
@@ -26,20 +25,6 @@
   --link: #0f5f86;
   --focus: #0f5f86;
 
-  /* District colours, after the city's Abfallkreise map. --kN-on is the text colour on top. */
-  --k1: #7cc3e8; --k1-on: #10232e;
-  --k2: #8cbf4f; --k2-on: #13230a;
-  --k3: #c2559b; --k3-on: #ffffff;
-  --k4: #ee8a24; --k4-on: #2a1503;
-  --k5: #46618a; --k5-on: #ffffff;
-  --k6: #f0cb2c; --k6-on: #2b2304;
-  --k7: #6a6d70; --k7-on: #ffffff;
-  --k8: #ec6b8c; --k8-on: #2c0a14;
-
-  /* Set by script to the chosen district; the lake blue until then. */
-  --kc: var(--ink);
-  --kc-on: #ffffff;
-
   --measure: 40rem;
   --wide: 52rem;
 }
@@ -53,7 +38,6 @@
     --lake: #15303d;
     --link: #8fd0ef;
     --focus: #8fd0ef;
-    --kc-on: #0d1c24;
   }
 }
 
