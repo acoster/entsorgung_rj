@@ -1,9 +1,9 @@
 /*
   Shared look for index.html and kreis.html.
 
-  The idea: the city's own district map is the interface. Each Kreis keeps the colour
-  it has on the city's printed map (Abfallkreise PDF), the lake gives the base blue,
-  and everything else stays quiet so the map and the chosen Kreis carry the page.
+  Each Kreis keeps the colour it has on the city's printed map (Abfallkreise PDF), the
+  lake gives the base blue, and everything else stays quiet so the chosen Kreis carries
+  the page.
   One typeface, Archivo, used across its width axis: condensed and heavy for district
   numbers and headings, normal width for reading.
 */
@@ -22,7 +22,7 @@
   --ink: #15303f;          /* deep lake */
   --ink-soft: #4f6572;
   --rule: #d5dfe4;
-  --lake: #dcebf2;         /* water on the map, quiet fills */
+  --lake: #dcebf2;         /* lake blue, for quiet fills */
   --link: #0f5f86;
   --focus: #0f5f86;
 
@@ -164,45 +164,6 @@ p { margin: 0 0 1rem; }
   .intro .lead { margin: 0 0 .3rem; }
 }
 .small { color: var(--ink-soft); font-size: .92rem; }
-
-/* The district map (drawn by site.js from /kreise.geojson). */
-.map {
-  position: relative;
-  margin: .75rem 0 1rem;
-}
-.map svg { display: block; width: 100%; height: auto; overflow: visible; }
-.map .water { fill: var(--lake); }
-.map .water-label {
-  fill: var(--ink-soft);
-  font-style: italic;
-  font-stretch: 90%;
-}
-.map .kreis path {
-  stroke: var(--paper);
-  stroke-width: 1.6;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  transition: fill-opacity .25s ease;
-}
-.map .kreis text {
-  font-weight: 800;
-  font-stretch: 62%;
-  text-anchor: middle;
-  dominant-baseline: central;
-  pointer-events: none;
-}
-.map.pickable .kreis { cursor: pointer; }
-.map.pickable .kreis:hover path { fill-opacity: .8; }
-/* Once a district is chosen, the others step back. */
-.map.has-choice .kreis path { fill-opacity: .28; }
-.map.has-choice .kreis.on path { fill-opacity: 1; }
-.map.has-choice .kreis:not(.on) text { opacity: .55; }
-.map .pin circle { fill: var(--ink); stroke: var(--paper); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.map-fallback { color: var(--ink-soft); font-size: .92rem; }
-
-@media (prefers-reduced-motion: reduce) {
-  .map .kreis path { transition: none; }
-}
 
 /* Buttons. */
 .button {

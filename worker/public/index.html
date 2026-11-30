@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- en/index.html is generated from this file: python -m tools.build_pages (data-en-* attributes hold the English values). -->
-<title data-en-text="Rapperswil-Jona Waste Collection Calendar">Entsorgungskalender Rapperswil-Jona</title>
-<meta name="description" content="Abfuhrtermine von Rapperswil-Jona als Kalender-Abo (iCal) für jeden Kreis."
-      data-en-content="Rapperswil-Jona waste collection dates as a calendar subscription (iCal) for every district.">
+<title data-en-text="Rapperswil-Jona collection dates in your calendar (unofficial)">Abfuhrtermine Rapperswil-Jona im eigenen Kalender (inoffiziell)</title>
+<meta name="description" content="Inoffiziell: die Abfuhrtermine von Rapperswil-Jona als Kalender-Abo (iCal) für jeden Kreis."
+      data-en-content="Unofficial: Rapperswil-Jona waste collection dates as a calendar subscription (iCal) for every district.">
 <link rel="canonical" href="https://entsorgung-rappi.coster.li/" data-en-href="https://entsorgung-rappi.coster.li/en/">
 <link rel="alternate" hreflang="de" href="https://entsorgung-rappi.coster.li/">
 <link rel="alternate" hreflang="en" href="https://entsorgung-rappi.coster.li/en/">
@@ -18,6 +18,7 @@
   /* Page-specific; shared tokens and components are in /site.css. */
   .pick { margin-top: 2.5rem; }
   .districts { margin: 1rem 0 0; padding: 0; border: 0; min-width: 0; }
+  .districts legend { margin-bottom: .75rem; }
   .districts legend { padding: 0; }
   .district-row {
     display: grid;
@@ -113,7 +114,7 @@
 <body>
 <div class="page">
   <header class="masthead">
-    <a class="site" href="/" data-en-href="/en/" data-i18n="site">Entsorgung Rapperswil-Jona</a>
+    <a class="site" href="/" data-en-href="/en/" data-i18n="site">Inoffizieller Abfuhrkalender für Rapperswil-Jona</a>
     <nav class="lang" aria-label="Sprache / Language">
       <a href="/" hreflang="de" lang="de" data-lang="de" aria-current="page" data-en-aria-current="">DE</a>
       <a href="/en/" hreflang="en" lang="en" data-lang="en" data-en-aria-current="page">EN</a>
@@ -133,7 +134,6 @@
     <section class="pick">
       <fieldset class="districts" id="districts">
         <legend><h2 data-i18n="pickDistrict">1. Kreis wählen</h2></legend>
-        <div class="map" id="map" aria-hidden="true"></div>
         <div class="district-row" id="district-row"></div>
       </fieldset>
       <p class="find-district" data-i18n-html="findDistrict">
@@ -219,7 +219,7 @@
   // Keys used with data-i18n-html may contain markup.
   const STRINGS = {
     de: {
-      site: "Entsorgung Rapperswil-Jona",
+      site: "Inoffizieller Abfuhrkalender für Rapperswil-Jona",
       title: "Abfuhrtermine direkt im Kalender",
       lead: "Kehricht, Papier, Karton, Grüngut und Metall: Abonnieren Sie die Termine Ihres Kreises. "
         + "Sie erscheinen in Ihrer Kalender-App und bleiben automatisch aktuell.",
@@ -257,11 +257,10 @@
         + "Keine Cookies; anonyme Zugriffsstatistik über Cloudflare.",
       source: "Quellcode auf GitHub",
       district: (n) => `Kreis ${n}`,
-      mapLakes: ["Zürichsee", "Obersee"],
       cat: { 1: "Karton", 2: "Kehricht", 3: "Grüngut", 4: "Metall", 5: "Papier" },
     },
     en: {
-      site: "Rapperswil-Jona waste collection",
+      site: "Unofficial waste collection calendar for Rapperswil-Jona",
       title: "Collection days in your own calendar",
       lead: "Household waste, paper, cardboard, green waste and metal: subscribe to your district's dates. "
         + "They show up in your calendar app and stay up to date on their own.",
@@ -299,7 +298,6 @@
         + "No cookies; anonymous usage statistics via Cloudflare.",
       source: "Source code on GitHub",
       district: (n) => `Kreis ${n}`,
-      mapLakes: ["Lake Zurich", "Obersee"],
       cat: { 1: "Cardboard", 2: "Household waste", 3: "Green waste", 4: "Metal", 5: "Paper" },
     },
   };
@@ -307,7 +305,6 @@
   let current = 0;
   const t = (key) => STRINGS[lang][key];
   const row = document.getElementById("district-row");
-  let map = null;
   const panel = document.getElementById("panel");
   const els = Object.fromEntries(
     ["subscribe", "google", "download", "url", "copy"]
@@ -377,7 +374,6 @@
     });
     panel.hidden = false;
     useKreisColour(n);
-    map?.select(n);
     if (remember) {
       history.replaceState(null, "", `#kreis-${n}`);
       try { localStorage.setItem("kreis", String(n)); } catch {}
@@ -422,14 +418,6 @@
   let initial = Number((location.hash.match(/^#kreis-(\d+)$/) || [])[1]);
   if (!initial) { try { initial = Number(localStorage.getItem("kreis")); } catch {} }
   if (initial >= 1 && initial <= DISTRICTS) select(initial, false);
-
-  // The map is a second way to pick; the buttons below it stay the accessible control.
-  const [lake1, lake2] = t("mapLakes");
-  KreiseMap.draw(document.getElementById("map"), {
-    onPick: (n) => { select(n, true); document.getElementById(`k${n}`).focus({ preventScroll: true }); },
-    waterLabels: [{ name: lake1, at: [8.7985, 47.2168] }, { name: lake2, at: [8.862, 47.2135] }],
-  }).then((m) => { map = m; map.select(current); })
-    .catch(() => { document.getElementById("map").hidden = true; });
 })();
 
 </script>

@@ -29,7 +29,7 @@ class GeneratedPagesTest(unittest.TestCase):
             self.assertNotIn("function initLanguage", text, f"{name}: use the one in site.js")
         shared = (build_pages.PUBLIC / "site.js").read_text(encoding="utf-8")
         self.assertIn("function initLanguage", shared)
-        self.assertIn("const KreiseMap", shared)
+        self.assertIn("const Kreise", shared)
 
 if __name__ == "__main__":
     unittest.main()
