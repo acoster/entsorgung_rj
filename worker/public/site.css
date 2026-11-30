@@ -26,6 +26,15 @@ body {
   margin: 0 auto;
 }
 
+/* 98.css draws group boxes with a 5 px SVG border-image. Safari slices it unevenly
+   once the page is zoomed (gaps and half-drawn sides on iPhone), so draw the same
+   etched line with a plain border and a white shadow instead. */
+fieldset {
+  border: 1px solid var(--button-shadow);
+  border-image: none;
+  box-shadow: inset 1px 1px var(--button-highlight), 1px 1px var(--button-highlight);
+}
+
 .window-body > * + * { margin-top: 10px; }
 .window-body p { margin: 0 0 6px; }
 .title-bar .title-bar-text { margin: 0; font-size: 11px; }
