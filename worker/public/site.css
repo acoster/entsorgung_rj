@@ -1,0 +1,236 @@
+/*
+  Shared look for index.html and kreis.html.
+
+  The idea: the city's own district map is the interface. Each Kreis keeps the colour
+  it has on the city's printed map (Abfallkreise PDF), the lake gives the base blue,
+  and everything else stays quiet so the map and the chosen Kreis carry the page.
+  One typeface, Archivo, used across its width axis: condensed and heavy for district
+  numbers and headings, normal width for reading.
+*/
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo.woff") format("woff");
+  font-weight: 400 800;
+  font-stretch: 62% 100%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: #ffffff;
+  --ink: #15303f;          /* deep lake */
+  --ink-soft: #4f6572;
+  --rule: #d5dfe4;
+  --lake: #dcebf2;         /* water on the map, quiet fills */
+  --link: #0f5f86;
+  --focus: #0f5f86;
+
+  /* District colours, after the city's Abfallkreise map. --kN-on is the text colour on top. */
+  --k1: #7cc3e8; --k1-on: #10232e;
+  --k2: #8cbf4f; --k2-on: #13230a;
+  --k3: #c2559b; --k3-on: #ffffff;
+  --k4: #ee8a24; --k4-on: #2a1503;
+  --k5: #46618a; --k5-on: #ffffff;
+  --k6: #f0cb2c; --k6-on: #2b2304;
+  --k7: #6a6d70; --k7-on: #ffffff;
+  --k8: #ec6b8c; --k8-on: #2c0a14;
+
+  /* Set by script to the chosen district; the lake blue until then. */
+  --kc: var(--ink);
+  --kc-on: #ffffff;
+
+  --measure: 40rem;
+  --wide: 52rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0d1c24;
+    --ink: #e4eef2;
+    --ink-soft: #9bb0bb;
+    --rule: #26404d;
+    --lake: #15303d;
+    --link: #8fd0ef;
+    --focus: #8fd0ef;
+    --kc-on: #0d1c24;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+a { color: var(--link); text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.page {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 1.25rem 1.25rem 3rem;
+}
+
+/* Masthead: site name left, language right. */
+.masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: .9rem;
+  border-bottom: 1px solid var(--rule);
+}
+.masthead .site {
+  font-weight: 700;
+  font-stretch: 75%;
+  font-size: 1.05rem;
+  color: var(--ink);
+  text-decoration: none;
+  letter-spacing: .01em;
+}
+.masthead .site:hover { text-decoration: underline; }
+
+.lang { display: flex; gap: .15rem; }
+.lang a {
+  min-width: 2.75rem;
+  min-height: 2.25rem;
+  display: inline-grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: .9rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-radius: .3rem;
+}
+.lang a:hover { color: var(--ink); background: var(--lake); }
+.lang a[aria-current="page"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
+
+.lang-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem 1rem;
+  margin: 1rem 0 0;
+  padding: .65rem .9rem;
+  background: var(--lake);
+  font-size: .95rem;
+}
+.lang-hint[hidden] { display: none; }
+.lang-hint button {
+  margin-left: auto;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Type scale: 1.0625rem body, steps of roughly a fourth. */
+h1 {
+  margin: 2.25rem 0 .6rem;
+  font-size: clamp(2.3rem, 6.5vw, 3.6rem);
+  line-height: .98;
+  font-weight: 800;
+  font-stretch: 68%;
+  letter-spacing: -.005em;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+h2 {
+  margin: 0 0 .75rem;
+  font-size: 1.35rem;
+  line-height: 1.15;
+  font-weight: 700;
+  font-stretch: 80%;
+}
+p { margin: 0 0 1rem; }
+.lead { max-width: var(--measure); color: var(--ink-soft); font-size: 1.15rem; }
+/* Title and lead side by side when there's room, so the title doesn't sit next to a gap. */
+@media (min-width: 52rem) {
+  .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: end; margin-top: 2.25rem; }
+  .intro h1 { margin: 0; }
+  .intro .lead { margin: 0 0 .3rem; }
+}
+.small { color: var(--ink-soft); font-size: .92rem; }
+
+/* The district map (drawn by site.js from /kreise.geojson). */
+.map {
+  position: relative;
+  margin: .75rem 0 1rem;
+}
+.map svg { display: block; width: 100%; height: auto; overflow: visible; }
+.map .water { fill: var(--lake); }
+.map .water-label {
+  fill: var(--ink-soft);
+  font-style: italic;
+  font-stretch: 90%;
+}
+.map .kreis path {
+  stroke: var(--paper);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: fill-opacity .25s ease;
+}
+.map .kreis text {
+  font-weight: 800;
+  font-stretch: 62%;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.map.pickable .kreis { cursor: pointer; }
+.map.pickable .kreis:hover path { fill-opacity: .8; }
+/* Once a district is chosen, the others step back. */
+.map.has-choice .kreis path { fill-opacity: .28; }
+.map.has-choice .kreis.on path { fill-opacity: 1; }
+.map.has-choice .kreis:not(.on) text { opacity: .55; }
+.map .pin circle { fill: var(--ink); stroke: var(--paper); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.map-fallback { color: var(--ink-soft); font-size: .92rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .map .kreis path { transition: none; }
+}
+
+/* Buttons. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.9rem;
+  padding: .55rem 1.1rem;
+  border: 2px solid var(--ink);
+  border-radius: .35rem;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { background: var(--lake); }
+.button.primary { background: var(--ink); color: var(--paper); }
+.button.primary:hover { background: var(--link); border-color: var(--link); }
+
+.page > footer {
+  margin-top: 3.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: .88rem;
+  max-width: var(--wide);
+}
+.page > footer p { max-width: var(--measure); margin-bottom: .5rem; }
+.page > footer ul { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0; padding: 0; list-style: none; }

@@ -68,7 +68,7 @@ class FakeSite:
         if path in ("/", "/en/"):
             return page(path, "<title>Entsorgungskalender</title>")
         if path in ("/kreis", "/en/kreis"):
-            return page(path, 'fetch("/kreise.geojson")')
+            return page(path, '<input id="q">')
         if path == "/kreise.geojson":
             return kreise()
         if path == "/2.ics?categories=papier":
@@ -105,7 +105,7 @@ class TestCheckInstance(unittest.TestCase):
     def test_pages_must_be_their_own_canonical(self) -> None:
         failed = "\n".join(run(BASE, today=TODAY, get=FakeSite(**{
             "/en/": Fetched(200, {}, '<link rel="canonical" href="https://x.example/">Entsorgung'),
-            "/kreis": Fetched(200, {}, 'fetch("/kreise.geojson")'),
+            "/kreis": Fetched(200, {}, '<input id="q">'),
         })).failed)
         self.assertIn("landing page (English) canonical: expected /en/, got /", failed)
         self.assertIn("district lookup page canonical: expected /kreis, got None", failed)

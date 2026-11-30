@@ -25,7 +25,11 @@ includes all categories. Unknown categories return `400`.
 
 The landing page is a static file, [`public/index.html`](./public/index.html), served
 via Workers static assets, alongside [`public/sitemap.xml`](./public/sitemap.xml) and
-[`public/robots.txt`](./public/robots.txt). The pages, sitemap and robots.txt hard-code
+[`public/robots.txt`](./public/robots.txt). Both pages share
+[`public/site.css`](./public/site.css) (colours, type, layout) and
+[`public/site.js`](./public/site.js) (the district map drawn from `kreise.geojson`, and the
+language switch). The typeface is Archivo (SIL Open Font License, see `public/fonts/OFL.txt`),
+self-hosted and subset to Latin. The pages, sitemap and robots.txt hard-code
 `https://entsorgung-rappi.coster.li`; change them if you deploy elsewhere. It is delivered from the edge without running the Python Worker;
 any path that isn't a file (e.g. `/2.ics`) falls through to the Worker.
 

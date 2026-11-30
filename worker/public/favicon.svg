@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Eight districts in their map colours, 4 × 2. -->
+  <rect width="32" height="32" rx="5" fill="#15303f"/>
+  <g transform="translate(4 9)">
+    <rect x="0" y="0" width="5" height="6" rx="1" fill="#7cc3e8"/>
+    <rect x="6.5" y="0" width="5" height="6" rx="1" fill="#8cbf4f"/>
+    <rect x="13" y="0" width="5" height="6" rx="1" fill="#c2559b"/>
+    <rect x="19.5" y="0" width="5" height="6" rx="1" fill="#ee8a24"/>
+    <rect x="0" y="8" width="5" height="6" rx="1" fill="#46618a"/>
+    <rect x="6.5" y="8" width="5" height="6" rx="1" fill="#f0cb2c"/>
+    <rect x="13" y="8" width="5" height="6" rx="1" fill="#6a6d70"/>
+    <rect x="19.5" y="8" width="5" height="6" rx="1" fill="#ec6b8c"/>
+  </g>
+</svg>
