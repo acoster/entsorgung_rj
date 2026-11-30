@@ -28,7 +28,7 @@
 <body>
 <main class="window">
   <div class="title-bar">
-    <h1 class="title-bar-text" data-i18n="site">Unofficial waste collection calendar for Rapperswil-Jona</h1>
+    <div class="title-bar-text" data-i18n="site">Unofficial waste collection calendar for Rapperswil-Jona</div>
     <div class="title-bar-controls">
       <button class="help" type="button" id="help-button" aria-label="Help" data-i18n-aria="help"></button>
     </div>
@@ -42,11 +42,11 @@
     </div>
     <p class="lang-hint" id="lang-hint" hidden></p>
 
-    <p class="headline" data-i18n="title">Collection days in your own calendar</p>
+    <h1 class="headline" data-i18n="title">Collection days in your own calendar</h1>
     <p data-i18n="lead">Household waste, paper, cardboard, green waste and metal: subscribe to your district's dates. They show up in your calendar app and stay up to date on their own.</p>
 
     <fieldset>
-      <legend id="pick-heading" data-i18n="pickDistrict">1. Choose your district (Kreis)</legend>
+      <legend><h2 id="pick-heading" data-i18n="pickDistrict">1. Choose your district (Kreis)</h2></legend>
       <div class="field-row district">
         <select id="district" aria-labelledby="pick-heading">
           <option value="" disabled selected data-i18n="choose">Choose a district</option>
@@ -64,7 +64,7 @@
     </fieldset>
 
     <fieldset class="panel" id="panel" hidden aria-live="polite">
-      <legend data-i18n-html="addCalendar">2. Add the calendar for <span class="district-name"></span></legend>
+      <legend><h2 data-i18n-html="addCalendar">2. Add the calendar for <span class="district-name"></span></h2></legend>
       <p data-i18n="categories">Waste types</p>
       <div class="categories" id="categories"></div>
       <div class="actions">
@@ -81,7 +81,7 @@
     </fieldset>
 
     <fieldset id="help">
-      <legend data-i18n="help">Help</legend>
+      <legend><h2 data-i18n="help">Help</h2></legend>
       <ul class="tree-view">
         <li><details>
           <summary data-i18n="helpGoogle">Android / Google Calendar</summary>
@@ -305,7 +305,8 @@
   els.copy.textContent = t("copy");
   initLanguage();
   document.getElementById("help-button").addEventListener("click", () => {
-    document.getElementById("help").scrollIntoView({ behavior: "smooth" });
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("help").scrollIntoView({ behavior: still ? "auto" : "smooth" });
   });
 
   let initial = Number((location.hash.match(/^#kreis-(\d+)$/) || [])[1]);

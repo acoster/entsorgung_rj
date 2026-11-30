@@ -48,7 +48,7 @@
 <body>
 <main class="window">
   <div class="title-bar">
-    <h1 class="title-bar-text" data-i18n="windowTitle">Kreis-Suche</h1>
+    <div class="title-bar-text" data-i18n="windowTitle">Kreis-Suche</div>
     <div class="title-bar-controls">
       <button class="close" type="button" id="close-button" aria-label="Zurück zum Kalender" data-i18n-aria="back"></button>
     </div>
@@ -62,11 +62,11 @@
     </div>
     <p class="lang-hint" id="lang-hint" hidden></p>
 
-    <p class="headline" data-i18n="title">Welcher Kreis?</p>
+    <h1 class="headline" data-i18n="title">Welcher Kreis?</h1>
     <p data-i18n="lead">Geben Sie Ihre Adresse in Rapperswil-Jona ein, um Ihren Entsorgungskreis zu finden.</p>
 
     <fieldset>
-      <legend data-i18n="addressLabel">Adresse</legend>
+      <legend><h2 data-i18n="addressLabel">Adresse</h2></legend>
       <div class="search">
         <input id="q" type="search" autocomplete="off" spellcheck="false"
                placeholder="z.B. Neue Jonastrasse 59" data-i18n-placeholder="placeholder"
@@ -234,12 +234,17 @@
     items.forEach((it, i) => {
       const li = document.createElement("li");
       li.role = "option";
+      li.id = `suggest-${i}`;
       li.textContent = it.label;
       li.setAttribute("aria-selected", String(i === active));
       li.addEventListener("mousedown", (e) => { e.preventDefault(); choose(i); });
       list.append(li);
     });
     q.setAttribute("aria-expanded", String(list.children.length > 0));
+    // Screen readers follow aria-activedescendant to announce the highlighted address.
+    if (active >= 0 && items.length) q.setAttribute("aria-activedescendant", `suggest-${active}`);
+    else q.removeAttribute("aria-activedescendant");
+    document.getElementById(`suggest-${active}`)?.scrollIntoView({ block: "nearest" });
   }
   function closeList() { items = []; active = -1; renderList(); }
 
@@ -282,7 +287,9 @@
   }
 
   function show(it) {
-    out.replaceChildren(Object.assign(document.createElement("legend"), { textContent: t("result") }));
+    const legend = document.createElement("legend");
+    legend.append(Object.assign(document.createElement("h2"), { textContent: t("result") }));
+    out.replaceChildren(legend);
     out.hidden = false;
     const addr = document.createElement("div");
     addr.className = "addr";

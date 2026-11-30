@@ -29,7 +29,7 @@
 <body>
 <main class="window">
   <div class="title-bar">
-    <h1 class="title-bar-text" data-i18n="site">Inoffizieller Abfuhrkalender für Rapperswil-Jona</h1>
+    <div class="title-bar-text" data-i18n="site">Inoffizieller Abfuhrkalender für Rapperswil-Jona</div>
     <div class="title-bar-controls">
       <button class="help" type="button" id="help-button" aria-label="Hilfe" data-i18n-aria="help"></button>
     </div>
@@ -43,14 +43,14 @@
     </div>
     <p class="lang-hint" id="lang-hint" hidden></p>
 
-    <p class="headline" data-i18n="title">Abfuhrtermine direkt im Kalender</p>
+    <h1 class="headline" data-i18n="title">Abfuhrtermine direkt im Kalender</h1>
     <p data-i18n="lead">
       Kehricht, Papier, Karton, Grüngut und Metall: Abonnieren Sie die Termine Ihres Kreises.
       Sie erscheinen in Ihrer Kalender-App und bleiben automatisch aktuell.
     </p>
 
     <fieldset>
-      <legend id="pick-heading" data-i18n="pickDistrict">1. Kreis wählen</legend>
+      <legend><h2 id="pick-heading" data-i18n="pickDistrict">1. Kreis wählen</h2></legend>
       <div class="field-row district">
         <select id="district" aria-labelledby="pick-heading">
           <option value="" disabled selected data-i18n="choose">Kreis auswählen</option>
@@ -70,7 +70,7 @@
     </fieldset>
 
     <fieldset class="panel" id="panel" hidden aria-live="polite">
-      <legend data-i18n-html="addCalendar">2. Kalender für <span class="district-name"></span> hinzufügen</legend>
+      <legend><h2 data-i18n-html="addCalendar">2. Kalender für <span class="district-name"></span> hinzufügen</h2></legend>
       <p data-i18n="categories">Abfallarten</p>
       <div class="categories" id="categories"></div>
       <div class="actions">
@@ -90,7 +90,7 @@
     </fieldset>
 
     <fieldset id="help">
-      <legend data-i18n="help">Hilfe</legend>
+      <legend><h2 data-i18n="help">Hilfe</h2></legend>
       <ul class="tree-view">
         <li><details>
           <summary data-i18n="helpGoogle">Android / Google Kalender</summary>
@@ -330,7 +330,8 @@
   els.copy.textContent = t("copy");
   initLanguage();
   document.getElementById("help-button").addEventListener("click", () => {
-    document.getElementById("help").scrollIntoView({ behavior: "smooth" });
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("help").scrollIntoView({ behavior: still ? "auto" : "smooth" });
   });
 
   let initial = Number((location.hash.match(/^#kreis-(\d+)$/) || [])[1]);
