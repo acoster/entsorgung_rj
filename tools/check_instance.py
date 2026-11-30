@@ -168,8 +168,8 @@ def check_feed(
 PAGES = [
     ("/", "landing page", "entsorgung"),
     ("/en/", "landing page (English)", "entsorgung"),
-    ("/kreis", "district lookup page", "kreise.geojson"),
-    ("/en/kreis", "district lookup page (English)", "kreise.geojson"),
+    ("/kreis", "district lookup page", "id=\"q\""),
+    ("/en/kreis", "district lookup page (English)", "id=\"q\""),
 ]
 _CANONICAL = re.compile(r'<link rel="canonical" href="([^"]*)"')
 

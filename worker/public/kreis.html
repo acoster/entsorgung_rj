@@ -4,165 +4,109 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- en/kreis.html is generated from this file: python -m tools.build_pages (data-en-* attributes hold the English values). -->
-<title data-en-text="Which district? – Rapperswil-Jona waste collection">Welcher Kreis? – Entsorgung Rapperswil-Jona</title>
-<meta name="description" content="Adresse in Rapperswil-Jona eingeben und den Entsorgungskreis (Abfallkreis) herausfinden."
-      data-en-content="Enter an address in Rapperswil-Jona to find its waste collection district (Kreis).">
+<title data-en-text="Which district? Unofficial address lookup for Rapperswil-Jona">Welcher Kreis? Inoffizielle Adresssuche für Rapperswil-Jona</title>
+<meta name="description" content="Inoffiziell: Adresse in Rapperswil-Jona eingeben und den Entsorgungskreis (Abfallkreis) herausfinden."
+      data-en-content="Unofficial: enter an address in Rapperswil-Jona to find its waste collection district (Kreis).">
 <link rel="canonical" href="https://entsorgung-rappi.coster.li/kreis" data-en-href="https://entsorgung-rappi.coster.li/en/kreis">
 <link rel="alternate" hreflang="de" href="https://entsorgung-rappi.coster.li/kreis">
 <link rel="alternate" hreflang="en" href="https://entsorgung-rappi.coster.li/en/kreis">
 <link rel="alternate" hreflang="x-default" href="https://entsorgung-rappi.coster.li/kreis">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♻️</text></svg>">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/archivo.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/site.css">
 <style>
-  /* Same palette and layout as index.html. */
-  :root {
-    color-scheme: light dark;
-    --bg: #f6f7f5;
-    --card: #ffffff;
-    --text: #1d2420;
-    --muted: #5d6a63;
-    --border: #dfe4e0;
-    --accent: #2f7d4f;
-    --accent-text: #ffffff;
-    --accent-soft: #e5f2ea;
-    --warn: #8a5a00;
-    --warn-soft: #fbf1dc;
-    --err: #9b2c2c;
-    --err-soft: #fbe7e7;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #141816;
-      --card: #1d2320;
-      --text: #e8ece9;
-      --muted: #9aa8a0;
-      --border: #313a35;
-      --accent: #5cbf83;
-      --accent-text: #0e1a13;
-      --accent-soft: #23362b;
-      --warn: #e8b85c;
-      --warn-soft: #3a2e17;
-      --err: #ef8f8f;
-      --err-soft: #3d1f1f;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-  }
-  main { max-width: 42rem; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
-  h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 .5rem; }
-  p { margin: 0 0 1rem; }
-  .lead { color: var(--muted); }
-  a { color: var(--accent); }
-
-  .topbar { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: .5rem; }
-  .back { font-size: .9rem; text-decoration: none; }
-  .back:hover { text-decoration: underline; }
-  .lang { display: flex; gap: .25rem; }
-  .lang a {
-    font-size: .85rem;
-    font-weight: 600;
-    padding: .2rem .55rem;
-    border: 1px solid var(--border);
-    border-radius: .4rem;
-    color: var(--muted);
-    text-decoration: none;
-  }
-  .lang a[aria-current="page"] {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--text);
-  }
-  .lang-hint {
-    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem;
-    background: var(--accent-soft); border-radius: .6rem; padding: .6rem .9rem; margin-bottom: 1rem;
-    font-size: .95rem;
-  }
-  .lang-hint[hidden] { display: none; }
-  .lang-hint button {
-    font: inherit; font-size: .85rem; margin-left: auto; padding: .15rem .5rem; cursor: pointer;
-    background: transparent; border: 1px solid var(--border); border-radius: .4rem; color: var(--muted);
-  }
-
-  .plz { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 1rem; padding: 0; list-style: none; }
-  .plz li {
-    font-size: .8rem; padding: .1rem .55rem; border-radius: 999px;
-    background: var(--card); border: 1px solid var(--border); color: var(--muted);
-  }
-  .search { position: relative; }
+  /* Page-specific; shared tokens and components are in /site.css. */
+  .plz { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+  .search { position: relative; max-width: var(--measure); }
   .search input {
-    width: 100%; font: inherit; padding: .85rem 1rem; border-radius: .6rem;
-    border: 1px solid var(--border); background: var(--card); color: var(--text); outline: none;
+    width: 100%;
+    min-height: 3.4rem;
+    padding: .7rem 1rem;
+    border: 2px solid var(--ink);
+    border-radius: .35rem;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.15rem;
   }
-  .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .search input:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
   ul.suggest {
-    list-style: none; margin: .35rem 0 0; padding: .25rem; position: absolute; z-index: 10;
-    left: 0; right: 0; background: var(--card); border: 1px solid var(--border);
-    border-radius: .6rem; box-shadow: 0 8px 24px rgba(0,0,0,.08); max-height: 20rem; overflow: auto;
+    list-style: none; margin: .3rem 0 0; padding: .25rem; position: absolute; z-index: 10;
+    left: 0; right: 0; background: var(--paper); border: 1px solid var(--rule);
+    border-radius: .35rem; box-shadow: 0 10px 30px rgba(21, 48, 63, .16); max-height: 20rem; overflow: auto;
   }
   ul.suggest:empty { display: none; }
-  ul.suggest li { padding: .6rem .75rem; border-radius: .4rem; cursor: pointer; }
-  ul.suggest li[aria-selected="true"], ul.suggest li:hover { background: var(--accent-soft); }
-  ul.suggest li.note { color: var(--muted); cursor: default; background: none; font-size: .9rem; }
+  ul.suggest li { padding: .65rem .75rem; border-radius: .25rem; cursor: pointer; }
+  ul.suggest li[aria-selected="true"], ul.suggest li:hover { background: var(--lake); }
+  ul.suggest li.note { color: var(--ink-soft); cursor: default; background: none; font-size: .95rem; }
 
-  .result {
-    margin-top: 1.25rem; padding: 1.25rem; border-radius: .8rem;
-    background: var(--card); border: 1px solid var(--border);
-  }
+  .result { margin-top: 2rem; max-width: var(--measure); }
   .result[hidden] { display: none; }
-  .result .addr { color: var(--muted); font-size: .95rem; }
-  .result .kreis { font-size: 2.5rem; font-weight: 700; color: var(--accent); line-height: 1.1; margin: .35rem 0 .75rem; }
-  .button {
-    display: inline-flex; align-items: center; gap: .4rem; padding: .6rem 1rem; border-radius: .5rem;
-    border: 1px solid var(--accent); background: var(--accent); color: var(--accent-text);
-    font: inherit; font-weight: 500; text-decoration: none;
+  .result .addr { color: var(--ink-soft); margin-bottom: .4rem; }
+  .result .kreis {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: .1em .3em .05em;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: .3rem;
+    font-size: clamp(3rem, 12vw, 5rem);
+    line-height: 1;
+    font-weight: 800;
+    font-stretch: 62%;
   }
-  .button:hover { filter: brightness(1.08); }
-  .msg { margin-top: .75rem; padding: .6rem .75rem; border-radius: .5rem; font-size: .92rem; }
-  .msg.warn { background: var(--warn-soft); color: var(--warn); }
-  .msg.err { background: var(--err-soft); color: var(--err); }
-  footer { margin-top: 2.5rem; color: var(--muted); font-size: .85rem; }
+  .result .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .msg { margin-top: 1rem; padding: .7rem .9rem; border-left: 4px solid; font-size: .95rem; }
+  .msg.warn { border-color: #c98a00; background: #fff6dd; color: #4d3500; }
+  .msg.err { border-color: #b3261e; background: #fdeceb; color: #5c1410; }
+  @media (prefers-color-scheme: dark) {
+    .msg.warn { background: #3a2e12; color: #f3dca0; }
+    .msg.err { background: #3d1b19; color: #f5c2be; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <div class="topbar">
-    <a class="back" href="/" data-en-href="/en/" data-i18n="back">← Entsorgungskalender</a>
+<div class="page">
+  <header class="masthead">
+    <a class="site" href="/" data-en-href="/en/" data-i18n="site">Inoffizieller Abfuhrkalender für Rapperswil-Jona</a>
     <nav class="lang" aria-label="Sprache / Language">
       <a href="/kreis" hreflang="de" lang="de" data-lang="de" aria-current="page" data-en-aria-current="">DE</a>
       <a href="/en/kreis" hreflang="en" lang="en" data-lang="en" data-en-aria-current="page">EN</a>
     </nav>
-  </div>
+  </header>
   <p class="lang-hint" id="lang-hint" hidden></p>
-  <h1>♻️ <span data-i18n="title">Welcher Kreis?</span></h1>
-  <p class="lead" data-i18n="lead">Geben Sie Ihre Adresse in Rapperswil-Jona ein, um Ihren Entsorgungskreis zu finden.</p>
 
-  <ul class="plz" aria-label="Postleitzahlen" data-i18n-aria="plzLabel">
-    <li>8640 Rapperswil</li><li>8645 Jona</li><li>8646 Wagen</li><li>8715 Bollingen</li>
-  </ul>
+  <main>
+    <h1 data-i18n="title">Welcher Kreis?</h1>
+    <p class="lead" data-i18n="lead">Geben Sie Ihre Adresse in Rapperswil-Jona ein, um Ihren Entsorgungskreis zu finden.</p>
 
-  <div class="search">
-    <input id="q" type="search" autocomplete="off" spellcheck="false"
-           placeholder="z.B. Neue Jonastrasse 59" data-i18n-placeholder="placeholder"
-           aria-label="Adresse" data-i18n-aria="addressLabel"
-           role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
-    <ul id="suggest" class="suggest" role="listbox"></ul>
-  </div>
+    <ul class="plz small" aria-label="Postleitzahlen" data-i18n-aria="plzLabel">
+      <li>8640 Rapperswil</li><li>8645 Jona</li><li>8646 Wagen</li><li>8715 Bollingen</li>
+    </ul>
 
-  <section id="result" class="result" hidden aria-live="polite"></section>
+    <div class="search">
+      <input id="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="z.B. Neue Jonastrasse 59" data-i18n-placeholder="placeholder"
+             aria-label="Adresse" data-i18n-aria="addressLabel"
+             role="combobox" aria-expanded="false" aria-controls="suggest" aria-autocomplete="list">
+      <ul id="suggest" class="suggest" role="listbox"></ul>
+    </div>
+
+    <section id="result" class="result" hidden aria-live="polite"></section>
+  </main>
 
   <footer>
-    <span data-i18n="disclaimer">Inoffizielles Projekt. Die Kreisgrenzen stammen aus dem offiziellen Plan der Stadt
-    und können um einige Meter abweichen; massgebend ist der offizielle Plan.</span>
-    <a href="https://www.rapperswil-jona.ch/abfallkreise" target="_blank" rel="noopener" data-i18n="plan">Offizieller Kreisplan</a>
-    · <span data-i18n="addressData">Adressdaten:</span> <a href="https://www.geo.admin.ch" target="_blank" rel="noopener">geo.admin.ch</a>
-    · <a href="https://github.com/acoster/entsorgung_rj" data-i18n="source">Quellcode auf GitHub</a>
+    <p data-i18n="disclaimer">Inoffizielles Projekt. Die Kreisgrenzen stammen aus dem offiziellen Plan der Stadt
+    und können um einige Meter abweichen; massgebend ist der offizielle Plan.</p>
+    <ul>
+      <li><a href="https://www.rapperswil-jona.ch/abfallkreise" target="_blank" rel="noopener" data-i18n="plan">Offizieller Kreisplan</a></li>
+      <li><span data-i18n="addressData">Adressdaten:</span> <a href="https://www.geo.admin.ch" target="_blank" rel="noopener">geo.admin.ch</a></li>
+      <li><a href="https://github.com/acoster/entsorgung_rj" data-i18n="source">Quellcode auf GitHub</a></li>
+    </ul>
   </footer>
-</main>
+</div>
 
+<script src="/site.js"></script>
 <script>
 (() => {
   const BFS_NR = "3340";                              // Rapperswil-Jona
@@ -170,12 +114,11 @@
   // 8640 is shared with Hurden (Freienbach SZ), so results must also carry the BFS number.
   const BBOX_LV95 = "2702200,1229000,2712700,1234900"; // city extent + padding (EPSG:2056)
   const BORDER_WARN_M = 25;                            // borders are accurate to ~10–20 m
-  const KREISE_URL = "/kreise.geojson";               // built by tools/kreise/build_kreise.py
 
   // German is the default in the HTML; these strings replace it at runtime.
   const STRINGS = {
     de: {
-      back: "← Entsorgungskalender",
+      site: "Inoffizieller Abfuhrkalender für Rapperswil-Jona",
       title: "Welcher Kreis?",
       lead: "Geben Sie Ihre Adresse in Rapperswil-Jona ein, um Ihren Entsorgungskreis zu finden.",
       plzLabel: "Postleitzahlen",
@@ -190,13 +133,13 @@
       offline: "Die Adresssuche ist gerade nicht erreichbar.",
       dataError: "Die Kreisdaten konnten nicht geladen werden. Bitte später erneut versuchen.",
       district: (n) => `Kreis ${n}`,
-      subscribe: (n) => `Kalender für Kreis ${n} abonnieren →`,
+      subscribe: (n) => `Kalender für Kreis ${n} abonnieren`,
       outside: "Diese Adresse liegt in keinem erfassten Kreis. Bitte im offiziellen Plan nachsehen.",
       onBorder: "Die Adresse liegt an einer Kreisgrenze. Bitte im offiziellen Plan prüfen.",
       nearBorder: (m) => `Die Adresse liegt nahe an einer Kreisgrenze (ca. ${m} m). Bitte im offiziellen Plan prüfen.`,
     },
     en: {
-      back: "← Waste collection calendar",
+      site: "Unofficial waste collection calendar for Rapperswil-Jona",
       title: "Which district am I in?",
       lead: "Enter your address in Rapperswil-Jona to find your waste collection district (Kreis).",
       plzLabel: "Postcodes",
@@ -211,7 +154,7 @@
       offline: "Address search is currently unavailable.",
       dataError: "Could not load the district data. Please try again later.",
       district: (n) => `Kreis ${n}`,
-      subscribe: (n) => `Subscribe to the Kreis ${n} calendar →`,
+      subscribe: (n) => `Subscribe to the Kreis ${n} calendar`,
       outside: "This address is not in any known district. Please check the official map.",
       onBorder: "This address is on a district border. Please check the official map.",
       nearBorder: (m) => `This address is close to a district border (about ${m} m). Please check the official map.`,
@@ -254,8 +197,7 @@
   }
 
   let kreise = null;
-  const kreiseReady = fetch(KREISE_URL)
-    .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+  const kreiseReady = Kreise.load()
     .then((fc) => { kreise = fc; })
     .catch(() => {});
 
@@ -367,13 +309,15 @@
     out.append(big);
 
     // Hand over to the calendar page; index.html selects the district from #kreis-N.
-    for (const n of nums) {
+    const actions = Object.assign(document.createElement("div"), { className: "actions" });
+    nums.forEach((n, i) => {
       const a = document.createElement("a");
-      a.className = "button";
+      a.className = i === 0 ? "button primary" : "button";
       a.href = `${lang === "en" ? "/en/" : "/"}#kreis-${n}`;
       a.textContent = t("subscribe", n);
-      out.append(a, " ");
-    }
+      actions.append(a);
+    });
+    out.append(actions);
 
     const nearest = Math.min(...hits.map((f) => distToEdges(pt, f.geometry)));
     if (nums.length > 1) message("warn", t("onBorder"));
@@ -388,53 +332,6 @@
   initLanguage();
 })();
 
-// Language switching, shared with kreis.html. Pages: "/" + "/kreis" (German) and
-// "/en/" + "/en/kreis" (English), each with its own canonical URL for search engines.
-function initLanguage() {
-  const pageLang = document.documentElement.lang;
-  const other = pageLang === "en" ? "de" : "en";
-  const links = Object.fromEntries(
-    [...document.querySelectorAll(".lang a")].map((a) => [a.dataset.lang, a]),
-  );
-  const save = (l) => { try { localStorage.setItem("lang", l); } catch {} };
-  const saved = (() => { try { return localStorage.getItem("lang"); } catch { return null; } })();
-  const go = (l) => location.replace(links[l].pathname + location.hash);
-
-  // Old ?lang= links and an explicit earlier choice go to the right page.
-  const asked = new URLSearchParams(location.search).get("lang");
-  if (asked === other) { save(other); go(other); return; }
-  if (!asked && saved === other) { go(other); return; }
-
-  for (const [l, a] of Object.entries(links)) {
-    a.addEventListener("click", () => {
-      save(l);
-      a.href = a.pathname + location.hash;  // keep #kreis-N
-    });
-  }
-
-  // First visit with a browser in the other language: offer it, don't switch by itself.
-  if (saved) return;
-  const prefs = navigator.languages && navigator.languages.length
-    ? navigator.languages : [navigator.language || ""];
-  const preferred = prefs.map((l) => l.slice(0, 2).toLowerCase()).find((l) => l === "de" || l === "en");
-  if (preferred !== other) return;
-  const hint = document.getElementById("lang-hint");
-  const text = other === "en"
-    ? ["This page is also available in English.", "Switch to English", "Stay in German"]
-    : ["Diese Seite gibt es auch auf Deutsch.", "Auf Deutsch wechseln", "Auf Englisch bleiben"];
-  const span = Object.assign(document.createElement("span"), { textContent: text[0], lang: other });
-  const link = Object.assign(document.createElement("a"), {
-    href: links[other].pathname + location.hash, textContent: text[1], lang: other,
-  });
-  link.addEventListener("click", () => save(other));
-  const close = Object.assign(document.createElement("button"), {
-    type: "button", textContent: "✕", title: text[2], lang: other,
-  });
-  close.setAttribute("aria-label", text[2]);
-  close.addEventListener("click", () => { save(pageLang); hint.hidden = true; });
-  hint.append(span, link, close);
-  hint.hidden = false;
-}
 </script>
 </body>
 </html>
