@@ -17,35 +17,38 @@
 <style>
   /* Page-specific; shared tokens and components are in /site.css. */
   .pick { margin-top: 2.5rem; }
-  .districts { margin: 1rem 0 0; padding: 0; border: 0; min-width: 0; }
-  .districts legend { margin-bottom: .75rem; }
-  .districts legend { padding: 0; }
-  .district-row {
-    display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    gap: .4rem;
+  .district {
+    position: relative;
+    max-width: 20rem;
+    margin-top: .75rem;
   }
-  @media (max-width: 34rem) { .district-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .districts input { position: absolute; opacity: 0; pointer-events: none; }
-  .district-label {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    min-height: 4.4rem;
-    padding: .45rem .6rem .35rem;
-    border: 2px solid var(--rule);
-    border-radius: .3rem;
+  .district select {
+    width: 100%;
+    min-height: 3.2rem;
+    padding: .6rem 2.75rem .6rem 1rem;
+    border: 2px solid var(--ink);
+    border-radius: .35rem;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.15rem;
+    font-weight: 600;
+    appearance: none;
     cursor: pointer;
-    line-height: 1;
   }
-  .district-label .w { font-size: .78rem; font-weight: 600; }
-  .district-label .n { font-size: 2.3rem; font-weight: 800; font-stretch: 62%; }
-  .district-label .w { color: var(--ink-soft); }
-  .district-label:hover { border-color: var(--ink); }
-  .districts input:focus-visible + .district-label { outline: 3px solid var(--focus); outline-offset: 2px; }
-  .districts input:checked + .district-label { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .districts input:checked + .district-label .w { color: inherit; }
+  /* Our own chevron, since appearance: none removes the native one. */
+  .district::after {
+    content: "";
+    position: absolute;
+    right: 1.1rem;
+    top: 50%;
+    width: .55rem;
+    height: .55rem;
+    border-right: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
   .find-district { margin: 1rem 0 0; }
 
   .panel {
@@ -135,10 +138,20 @@
     </div>
 
     <section class="pick">
-      <fieldset class="districts" id="districts">
-        <legend><h2 data-i18n="pickDistrict">1. Kreis wählen</h2></legend>
-        <div class="district-row" id="district-row"></div>
-      </fieldset>
+      <h2 id="pick-heading" data-i18n="pickDistrict">1. Kreis wählen</h2>
+      <div class="district">
+        <select id="district" aria-labelledby="pick-heading">
+          <option value="" disabled selected data-i18n="choose">Kreis auswählen</option>
+          <option value="1">Kreis 1</option>
+          <option value="2">Kreis 2</option>
+          <option value="3">Kreis 3</option>
+          <option value="4">Kreis 4</option>
+          <option value="5">Kreis 5</option>
+          <option value="6">Kreis 6</option>
+          <option value="7">Kreis 7</option>
+          <option value="8">Kreis 8</option>
+        </select>
+      </div>
       <p class="find-district" data-i18n-html="findDistrict">
         Kreis unbekannt? <a href="/kreis" data-en-href="/en/kreis">Mit Ihrer Adresse nachschlagen</a>
       </p>
@@ -227,6 +240,7 @@
       lead: "Kehricht, Papier, Karton, Grüngut und Metall: Abonnieren Sie die Termine Ihres Kreises. "
         + "Sie erscheinen in Ihrer Kalender-App und bleiben automatisch aktuell.",
       pickDistrict: "1. Kreis wählen",
+      choose: "Kreis auswählen",
       findDistrict: 'Kreis unbekannt? <a href="/kreis">Mit Ihrer Adresse nachschlagen</a>',
       addCalendar: '2. Kalender für <span class="district-name"></span> hinzufügen',
       categories: "Abfallarten",
@@ -268,6 +282,7 @@
       lead: "Household waste, paper, cardboard, green waste and metal: subscribe to your district's dates. "
         + "They show up in your calendar app and stay up to date on their own.",
       pickDistrict: "1. Choose your district (Kreis)",
+      choose: "Choose a district",
       findDistrict: 'Don\'t know your district? <a href="/en/kreis">Look it up by address</a>',
       addCalendar: '2. Add the calendar for <span class="district-name"></span>',
       categories: "Waste types",
@@ -307,7 +322,7 @@
   let lang = "de";
   let current = 0;
   const t = (key) => STRINGS[lang][key];
-  const row = document.getElementById("district-row");
+  const picker = document.getElementById("district");
   const panel = document.getElementById("panel");
   const els = Object.fromEntries(
     ["subscribe", "google", "download", "url", "copy"]
@@ -346,17 +361,10 @@
     if (!catInputs.some((i) => i.checked)) catInputs.forEach((i) => { i.checked = true; });
   } catch {}
 
-  for (let n = 1; n <= DISTRICTS; n++) {
-    const input = Object.assign(document.createElement("input"), {
-      type: "radio", name: "district", id: `k${n}`, value: String(n),
-    });
-    const label = Object.assign(document.createElement("label"), {
-      htmlFor: `k${n}`, className: "district-label",
-    });
-    label.dataset.n = String(n);
-    input.addEventListener("change", () => select(n, true));
-    row.append(input, label);
-  }
+  picker.addEventListener("change", () => {
+    const n = Number(picker.value);
+    if (n) select(n, true);
+  });
 
   function select(n, remember) {
     current = n;
@@ -364,7 +372,7 @@
     const query = cats.length ? `?categories=${cats.join(",")}` : "";
     const httpsUrl = `${location.origin}/${n}.ics${query}`;
     const webcalUrl = httpsUrl.replace(/^https?:/, "webcal:");
-    document.getElementById(`k${n}`).checked = true;
+    picker.value = String(n);
     els.subscribe.href = webcalUrl;
     els.google.href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(webcalUrl);
     els.download.href = httpsUrl;
@@ -402,14 +410,6 @@
   });
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
     el.setAttribute("aria-label", t(el.dataset.i18nAria));
-  });
-  document.querySelectorAll(".district-label").forEach((el) => {
-    // "Kreis" small above the number; the label still reads "Kreis 3".
-    const [word, num] = t("district")(el.dataset.n).split(" ");
-    el.replaceChildren(
-      Object.assign(document.createElement("span"), { className: "w", textContent: word }),
-      Object.assign(document.createElement("span"), { className: "n", textContent: ` ${num}` }),
-    );
   });
   CATEGORIES.forEach((id) => { catNames[id].textContent = t("cat")[id]; });
   els.copy.textContent = t("copy");
