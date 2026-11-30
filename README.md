@@ -61,7 +61,8 @@ See [worker/README.md](./worker/README.md) to deploy your own and for caching de
 The city tells you your district only through a PDF map, so
 <https://entsorgung-rappi.coster.li/kreis> does the lookup for you. Type your address,
 pick it from the suggestions, and the page shows your Kreis with a button that opens the
-calendar page with that district selected. It is available in German and English.
+calendar page with that district selected. It is available in German and in English
+(<https://entsorgung-rappi.coster.li/en/kreis>).
 
 It is a single static page, [`worker/public/kreis.html`](./worker/public/kreis.html), and
 runs entirely in the browser:

@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Welcher Kreis? – Entsorgung Rapperswil-Jona</title>
-<meta name="description" content="Adresse in Rapperswil-Jona eingeben und den Entsorgungskreis (Abfallkreis) herausfinden.">
+<!-- en/kreis.html is generated from this file: python -m tools.build_pages (data-en-* attributes hold the English values). -->
+<title data-en-text="Which district? – Rapperswil-Jona waste collection">Welcher Kreis? – Entsorgung Rapperswil-Jona</title>
+<meta name="description" content="Adresse in Rapperswil-Jona eingeben und den Entsorgungskreis (Abfallkreis) herausfinden."
+      data-en-content="Enter an address in Rapperswil-Jona to find its waste collection district (Kreis).">
+<link rel="canonical" href="https://entsorgung-rappi.coster.li/kreis" data-en-href="https://entsorgung-rappi.coster.li/en/kreis">
+<link rel="alternate" hreflang="de" href="https://entsorgung-rappi.coster.li/kreis">
+<link rel="alternate" hreflang="en" href="https://entsorgung-rappi.coster.li/en/kreis">
+<link rel="alternate" hreflang="x-default" href="https://entsorgung-rappi.coster.li/kreis">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♻️</text></svg>">
 <style>
   /* Same palette and layout as index.html. */
@@ -56,21 +62,29 @@
   .back { font-size: .9rem; text-decoration: none; }
   .back:hover { text-decoration: underline; }
   .lang { display: flex; gap: .25rem; }
-  .lang button {
-    font: inherit;
+  .lang a {
     font-size: .85rem;
     font-weight: 600;
     padding: .2rem .55rem;
     border: 1px solid var(--border);
     border-radius: .4rem;
-    background: transparent;
     color: var(--muted);
-    cursor: pointer;
+    text-decoration: none;
   }
-  .lang button[aria-pressed="true"] {
+  .lang a[aria-current="page"] {
     background: var(--accent-soft);
     border-color: var(--accent);
     color: var(--text);
+  }
+  .lang-hint {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem;
+    background: var(--accent-soft); border-radius: .6rem; padding: .6rem .9rem; margin-bottom: 1rem;
+    font-size: .95rem;
+  }
+  .lang-hint[hidden] { display: none; }
+  .lang-hint button {
+    font: inherit; font-size: .85rem; margin-left: auto; padding: .15rem .5rem; cursor: pointer;
+    background: transparent; border: 1px solid var(--border); border-radius: .4rem; color: var(--muted);
   }
 
   .plz { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 1rem; padding: 0; list-style: none; }
@@ -116,12 +130,13 @@
 <body>
 <main>
   <div class="topbar">
-    <a class="back" href="/" data-i18n="back">← Entsorgungskalender</a>
+    <a class="back" href="/" data-en-href="/en/" data-i18n="back">← Entsorgungskalender</a>
     <nav class="lang" aria-label="Sprache / Language">
-      <button type="button" data-lang="de" lang="de">DE</button>
-      <button type="button" data-lang="en" lang="en">EN</button>
+      <a href="/kreis" hreflang="de" lang="de" data-lang="de" aria-current="page" data-en-aria-current="">DE</a>
+      <a href="/en/kreis" hreflang="en" lang="en" data-lang="en" data-en-aria-current="page">EN</a>
     </nav>
   </div>
+  <p class="lang-hint" id="lang-hint" hidden></p>
   <h1>♻️ <span data-i18n="title">Welcher Kreis?</span></h1>
   <p class="lead" data-i18n="lead">Geben Sie Ihre Adresse in Rapperswil-Jona ein, um Ihren Entsorgungskreis zu finden.</p>
 
@@ -160,8 +175,6 @@
   // German is the default in the HTML; these strings replace it at runtime.
   const STRINGS = {
     de: {
-      pageTitle: "Welcher Kreis? – Entsorgung Rapperswil-Jona",
-      description: "Adresse in Rapperswil-Jona eingeben und den Entsorgungskreis (Abfallkreis) herausfinden.",
       back: "← Entsorgungskalender",
       title: "Welcher Kreis?",
       lead: "Geben Sie Ihre Adresse in Rapperswil-Jona ein, um Ihren Entsorgungskreis zu finden.",
@@ -183,8 +196,6 @@
       nearBorder: (m) => `Die Adresse liegt nahe an einer Kreisgrenze (ca. ${m} m). Bitte im offiziellen Plan prüfen.`,
     },
     en: {
-      pageTitle: "Which district? – Rapperswil-Jona waste collection",
-      description: "Enter an address in Rapperswil-Jona to find its waste collection district (Kreis).",
       back: "← Waste collection calendar",
       title: "Which district am I in?",
       lead: "Enter your address in Rapperswil-Jona to find your waste collection district (Kreis).",
@@ -276,7 +287,7 @@
   const q = document.getElementById("q");
   const list = document.getElementById("suggest");
   const out = document.getElementById("result");
-  let items = [], active = -1, timer = null, shown = null;
+  let items = [], active = -1, timer = null;
 
   function renderList(note) {
     list.replaceChildren();
@@ -337,7 +348,6 @@
   }
 
   function show(it) {
-    shown = it;
     out.replaceChildren();
     out.hidden = false;
     const addr = document.createElement("div");
@@ -360,7 +370,7 @@
     for (const n of nums) {
       const a = document.createElement("a");
       a.className = "button";
-      a.href = `/?lang=${lang}#kreis-${n}`;
+      a.href = `${lang === "en" ? "/en/" : "/"}#kreis-${n}`;
       a.textContent = t("subscribe", n);
       out.append(a, " ");
     }
@@ -370,36 +380,61 @@
     else if (nearest < BORDER_WARN_M) message("warn", t("nearBorder", Math.round(nearest)));
   }
 
-  // ---- Language: same mechanism and localStorage key as index.html --------
-  function setLang(next, remember) {
-    lang = STRINGS[next] ? next : "de";
-    document.documentElement.lang = lang;
-    document.title = t("pageTitle");
-    document.querySelector('meta[name="description"]').content = t("description");
-    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
-    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
-    document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
-    document.querySelectorAll(".lang button").forEach((b) => {
-      b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
-    });
-    document.querySelector(".back").href = `/?lang=${lang}`;  // keep the language on the calendar page
-    if (shown) show(shown);
-    if (remember) { try { localStorage.setItem("lang", lang); } catch {} }
-  }
-  document.querySelectorAll(".lang button").forEach((b) => {
-    b.addEventListener("click", () => setLang(b.dataset.lang, true));
-  });
-
-  // ?lang=en|de, then the saved choice, then the browser's preference.
-  let initialLang = new URLSearchParams(location.search).get("lang");
-  if (!STRINGS[initialLang]) { try { initialLang = localStorage.getItem("lang"); } catch {} }
-  if (!STRINGS[initialLang]) {
-    const prefs = navigator.languages && navigator.languages.length
-      ? navigator.languages : [navigator.language || "de"];
-    initialLang = prefs.map((l) => l.slice(0, 2).toLowerCase()).find((l) => STRINGS[l]) || "en";
-  }
-  setLang(initialLang, false);
+  // ---- Language: fixed per URL ("/kreis" German, "/en/kreis" English) -----
+  lang = STRINGS[document.documentElement.lang] ? document.documentElement.lang : "de";
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  initLanguage();
 })();
+
+// Language switching, shared with kreis.html. Pages: "/" + "/kreis" (German) and
+// "/en/" + "/en/kreis" (English), each with its own canonical URL for search engines.
+function initLanguage() {
+  const pageLang = document.documentElement.lang;
+  const other = pageLang === "en" ? "de" : "en";
+  const links = Object.fromEntries(
+    [...document.querySelectorAll(".lang a")].map((a) => [a.dataset.lang, a]),
+  );
+  const save = (l) => { try { localStorage.setItem("lang", l); } catch {} };
+  const saved = (() => { try { return localStorage.getItem("lang"); } catch { return null; } })();
+  const go = (l) => location.replace(links[l].pathname + location.hash);
+
+  // Old ?lang= links and an explicit earlier choice go to the right page.
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (asked === other) { save(other); go(other); return; }
+  if (!asked && saved === other) { go(other); return; }
+
+  for (const [l, a] of Object.entries(links)) {
+    a.addEventListener("click", () => {
+      save(l);
+      a.href = a.pathname + location.hash;  // keep #kreis-N
+    });
+  }
+
+  // First visit with a browser in the other language: offer it, don't switch by itself.
+  if (saved) return;
+  const prefs = navigator.languages && navigator.languages.length
+    ? navigator.languages : [navigator.language || ""];
+  const preferred = prefs.map((l) => l.slice(0, 2).toLowerCase()).find((l) => l === "de" || l === "en");
+  if (preferred !== other) return;
+  const hint = document.getElementById("lang-hint");
+  const text = other === "en"
+    ? ["This page is also available in English.", "Switch to English", "Stay in German"]
+    : ["Diese Seite gibt es auch auf Deutsch.", "Auf Deutsch wechseln", "Auf Englisch bleiben"];
+  const span = Object.assign(document.createElement("span"), { textContent: text[0], lang: other });
+  const link = Object.assign(document.createElement("a"), {
+    href: links[other].pathname + location.hash, textContent: text[1], lang: other,
+  });
+  link.addEventListener("click", () => save(other));
+  const close = Object.assign(document.createElement("button"), {
+    type: "button", textContent: "✕", title: text[2], lang: other,
+  });
+  close.setAttribute("aria-label", text[2]);
+  close.addEventListener("click", () => { save(pageLang); hint.hidden = true; });
+  hint.append(span, link, close);
+  hint.hidden = false;
+}
 </script>
 </body>
 </html>

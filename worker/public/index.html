@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entsorgungskalender Rapperswil-Jona</title>
-<meta name="description" content="Abfuhrtermine von Rapperswil-Jona als Kalender-Abo (iCal) für jeden Kreis.">
+<!-- en/index.html is generated from this file: python -m tools.build_pages (data-en-* attributes hold the English values). -->
+<title data-en-text="Rapperswil-Jona Waste Collection Calendar">Entsorgungskalender Rapperswil-Jona</title>
+<meta name="description" content="Abfuhrtermine von Rapperswil-Jona als Kalender-Abo (iCal) für jeden Kreis."
+      data-en-content="Rapperswil-Jona waste collection dates as a calendar subscription (iCal) for every district.">
+<link rel="canonical" href="https://entsorgung-rappi.coster.li/" data-en-href="https://entsorgung-rappi.coster.li/en/">
+<link rel="alternate" hreflang="de" href="https://entsorgung-rappi.coster.li/">
+<link rel="alternate" hreflang="en" href="https://entsorgung-rappi.coster.li/en/">
+<link rel="alternate" hreflang="x-default" href="https://entsorgung-rappi.coster.li/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♻️</text></svg>">
 <style>
   :root {
@@ -136,30 +142,39 @@
   details ol { margin: .75rem 0 .25rem; padding-left: 1.25rem; }
   footer { margin-top: 2.5rem; color: var(--muted); font-size: .85rem; }
   .lang { display: flex; justify-content: flex-end; gap: .25rem; margin-bottom: .5rem; }
-  .lang button {
-    font: inherit;
+  .lang a {
     font-size: .85rem;
     font-weight: 600;
     padding: .2rem .55rem;
     border: 1px solid var(--border);
     border-radius: .4rem;
-    background: transparent;
     color: var(--muted);
-    cursor: pointer;
+    text-decoration: none;
   }
-  .lang button[aria-pressed="true"] {
+  .lang a[aria-current="page"] {
     background: var(--accent-soft);
     border-color: var(--accent);
     color: var(--text);
+  }
+  .lang-hint {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem;
+    background: var(--accent-soft); border-radius: .6rem; padding: .6rem .9rem; margin-bottom: 1rem;
+    font-size: .95rem;
+  }
+  .lang-hint[hidden] { display: none; }
+  .lang-hint button {
+    font: inherit; font-size: .85rem; margin-left: auto; padding: .15rem .5rem; cursor: pointer;
+    background: transparent; border: 1px solid var(--border); border-radius: .4rem; color: var(--muted);
   }
 </style>
 </head>
 <body>
 <main>
   <nav class="lang" aria-label="Sprache / Language">
-    <button type="button" data-lang="de" lang="de">DE</button>
-    <button type="button" data-lang="en" lang="en">EN</button>
+    <a href="/" hreflang="de" lang="de" data-lang="de" aria-current="page" data-en-aria-current="">DE</a>
+    <a href="/en/" hreflang="en" lang="en" data-lang="en" data-en-aria-current="page">EN</a>
   </nav>
+  <p class="lang-hint" id="lang-hint" hidden></p>
   <h1>♻️ <span data-i18n="title">Entsorgungskalender Rapperswil-Jona</span></h1>
   <p class="lead" data-i18n="lead">
     Die Abfuhrtermine für Kehricht, Papier, Karton, Grüngut und Metall als Kalender-Abo.
@@ -170,7 +185,7 @@
     <legend data-i18n="pickDistrict">1. Kreis wählen</legend>
   </fieldset>
   <p class="find-district" data-i18n-html="findDistrict">
-    Kreis unbekannt? <a href="/kreis">Mit Ihrer Adresse nachschlagen →</a>
+    Kreis unbekannt? <a href="/kreis" data-en-href="/en/kreis">Mit Ihrer Adresse nachschlagen →</a>
   </p>
 
   <section class="panel" id="panel" hidden aria-live="polite">
@@ -186,7 +201,7 @@
     </div>
     <div class="url">
       <input id="url" type="text" readonly aria-label="Kalender-Adresse" data-i18n-aria="urlLabel">
-      <button class="button" id="copy" type="button">Kopieren</button>
+      <button class="button" id="copy" type="button" data-i18n="copy">Kopieren</button>
     </div>
     <p class="hint" data-i18n="hint">
       «Abonnieren» öffnet die Kalender-App auf iPhone, Mac und in Outlook.
@@ -219,7 +234,7 @@
   <details>
     <summary data-i18n="helpDistrict">Welcher Kreis bin ich?</summary>
     <p style="margin: .75rem 0 .25rem" data-i18n-html="helpDistrictText">
-      Geben Sie Ihre Adresse in der <a href="/kreis">Kreis-Suche</a> ein. Die offizielle Einteilung
+      Geben Sie Ihre Adresse in der <a href="/kreis" data-en-href="/en/kreis">Kreis-Suche</a> ein. Die offizielle Einteilung
       finden Sie im Entsorgungskalender bzw. der App «Entsorgung RJ» der
       <a href="https://www.rapperswil-jona.ch" target="_blank" rel="noopener">Stadt Rapperswil-Jona</a>.
     </p>
@@ -245,8 +260,6 @@
   // Keys used with data-i18n-html may contain markup.
   const STRINGS = {
     de: {
-      pageTitle: "Entsorgungskalender Rapperswil-Jona",
-      description: "Abfuhrtermine von Rapperswil-Jona als Kalender-Abo (iCal) für jeden Kreis.",
       title: "Entsorgungskalender Rapperswil-Jona",
       lead: "Die Abfuhrtermine für Kehricht, Papier, Karton, Grüngut und Metall als Kalender-Abo. "
         + "Die Termine erscheinen direkt in Ihrem Kalender und aktualisieren sich automatisch.",
@@ -287,13 +300,11 @@
       cat: { 1: "Karton", 2: "Kehricht", 3: "Grüngut", 4: "Metall", 5: "Papier" },
     },
     en: {
-      pageTitle: "Rapperswil-Jona Waste Collection Calendar",
-      description: "Rapperswil-Jona waste collection dates as a calendar subscription (iCal) for every district.",
       title: "Rapperswil-Jona Waste Collection Calendar",
       lead: "Collection dates for household waste, paper, cardboard, green waste and metal as a calendar "
         + "subscription. The dates appear right in your calendar and update automatically.",
       pickDistrict: "1. Choose your district (Kreis)",
-      findDistrict: 'Don\'t know your district? <a href="/kreis">Look it up by address →</a>',
+      findDistrict: 'Don\'t know your district? <a href="/en/kreis">Look it up by address →</a>',
       addCalendar: '2. Add the calendar for <span class="district-name"></span>',
       categories: "Waste types",
       subscribe: "Subscribe",
@@ -316,7 +327,7 @@
         + "<li>In your calendar, choose “Add calendar” → “From internet” or “Subscribe from web” "
         + "and paste the address.</li>",
       helpDistrict: "Which district am I in?",
-      helpDistrictText: "Enter your address in the <a href=\"/kreis\">district lookup</a>. "
+      helpDistrictText: "Enter your address in the <a href=\"/en/kreis\">district lookup</a>. "
         + "The official district map is in the waste collection calendar and in the "
         + "“Entsorgung RJ” app of the <a href=\"https://www.rapperswil-jona.ch\" target=\"_blank\" "
         + "rel=\"noopener\">City of Rapperswil-Jona</a>. Event names in the calendar are in German.",
@@ -416,55 +427,77 @@
   });
   els.url.addEventListener("focus", () => els.url.select());
 
-  function setLang(next, remember) {
-    lang = STRINGS[next] ? next : "de";
-    document.documentElement.lang = lang;
-    document.title = t("pageTitle");
-    document.querySelector('meta[name="description"]').content = t("description");
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      el.textContent = t(el.dataset.i18n);
-    });
-    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
-      el.innerHTML = t(el.dataset.i18nHtml);
-    });
-    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
-      el.setAttribute("aria-label", t(el.dataset.i18nAria));
-    });
-    // Keep the language when moving to the address lookup.
-    document.querySelectorAll('a[href^="/kreis"]').forEach((el) => {
-      el.href = `/kreis?lang=${lang}`;
-    });
-    document.querySelectorAll(".district-label").forEach((el) => {
-      el.textContent = t("district")(el.dataset.n);
-    });
-    CATEGORIES.forEach((id) => { catNames[id].textContent = t("cat")[id]; });
-    document.querySelectorAll(".lang button").forEach((b) => {
-      b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
-    });
-    els.copy.textContent = t("copy");
-    if (current) select(current, false);
-    if (remember) { try { localStorage.setItem("lang", lang); } catch {} }
-  }
-
-  document.querySelectorAll(".lang button").forEach((b) => {
-    b.addEventListener("click", () => setLang(b.dataset.lang, true));
+  // The language is fixed per URL: "/" is German, "/en/" is English (generated from
+  // this file by tools/build_pages.py). The DE/EN links switch pages.
+  lang = STRINGS[document.documentElement.lang] ? document.documentElement.lang : "de";
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.dataset.i18n);
   });
-
-  // Language: ?lang=en|de, then the saved choice, then the browser's preference.
-  let initialLang = new URLSearchParams(location.search).get("lang");
-  if (!STRINGS[initialLang]) { try { initialLang = localStorage.getItem("lang"); } catch {} }
-  if (!STRINGS[initialLang]) {
-    const prefs = navigator.languages && navigator.languages.length
-      ? navigator.languages : [navigator.language || "de"];
-    const match = prefs.map((l) => l.slice(0, 2).toLowerCase()).find((l) => STRINGS[l]);
-    initialLang = match || "en";
-  }
-  setLang(initialLang, false);
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+    el.innerHTML = t(el.dataset.i18nHtml);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  });
+  document.querySelectorAll(".district-label").forEach((el) => {
+    el.textContent = t("district")(el.dataset.n);
+  });
+  CATEGORIES.forEach((id) => { catNames[id].textContent = t("cat")[id]; });
+  els.copy.textContent = t("copy");
+  initLanguage();
 
   let initial = Number((location.hash.match(/^#kreis-(\d+)$/) || [])[1]);
   if (!initial) { try { initial = Number(localStorage.getItem("kreis")); } catch {} }
   if (initial >= 1 && initial <= DISTRICTS) select(initial, false);
 })();
+
+// Language switching, shared with kreis.html. Pages: "/" + "/kreis" (German) and
+// "/en/" + "/en/kreis" (English), each with its own canonical URL for search engines.
+function initLanguage() {
+  const pageLang = document.documentElement.lang;
+  const other = pageLang === "en" ? "de" : "en";
+  const links = Object.fromEntries(
+    [...document.querySelectorAll(".lang a")].map((a) => [a.dataset.lang, a]),
+  );
+  const save = (l) => { try { localStorage.setItem("lang", l); } catch {} };
+  const saved = (() => { try { return localStorage.getItem("lang"); } catch { return null; } })();
+  const go = (l) => location.replace(links[l].pathname + location.hash);
+
+  // Old ?lang= links and an explicit earlier choice go to the right page.
+  const asked = new URLSearchParams(location.search).get("lang");
+  if (asked === other) { save(other); go(other); return; }
+  if (!asked && saved === other) { go(other); return; }
+
+  for (const [l, a] of Object.entries(links)) {
+    a.addEventListener("click", () => {
+      save(l);
+      a.href = a.pathname + location.hash;  // keep #kreis-N
+    });
+  }
+
+  // First visit with a browser in the other language: offer it, don't switch by itself.
+  if (saved) return;
+  const prefs = navigator.languages && navigator.languages.length
+    ? navigator.languages : [navigator.language || ""];
+  const preferred = prefs.map((l) => l.slice(0, 2).toLowerCase()).find((l) => l === "de" || l === "en");
+  if (preferred !== other) return;
+  const hint = document.getElementById("lang-hint");
+  const text = other === "en"
+    ? ["This page is also available in English.", "Switch to English", "Stay in German"]
+    : ["Diese Seite gibt es auch auf Deutsch.", "Auf Deutsch wechseln", "Auf Englisch bleiben"];
+  const span = Object.assign(document.createElement("span"), { textContent: text[0], lang: other });
+  const link = Object.assign(document.createElement("a"), {
+    href: links[other].pathname + location.hash, textContent: text[1], lang: other,
+  });
+  link.addEventListener("click", () => save(other));
+  const close = Object.assign(document.createElement("button"), {
+    type: "button", textContent: "✕", title: text[2], lang: other,
+  });
+  close.setAttribute("aria-label", text[2]);
+  close.addEventListener("click", () => { save(pageLang); hint.hidden = true; });
+  hint.append(span, link, close);
+  hint.hidden = false;
+}
 </script>
 </body>
 </html>
