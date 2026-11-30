@@ -2,11 +2,13 @@
   Shared look for index.html and kreis.html, on top of /vendor/98/98.css
   (https://github.com/jdan/98.css): each page is one Windows 98 window on a teal desktop.
 
-  The pixel font is drawn on an 11 px grid, so the whole page is scaled in steps
-  (zoom 2 on large screens, 1.5 on phones) rather than by changing font sizes.
+  The pixel font is drawn on an 11 px grid, so the whole page is scaled rather than
+  the font sizes changed: zoom 2 on large screens, 1.75 on phones. On phones that
+  makes text about 19 px, roughly normal reading size, and keeps form fields above the
+  16 px below which iPhone Safari zooms in when you tap them.
 */
 
-html { zoom: 1.5; }
+html { zoom: 1.75; }
 @media (min-width: 760px) { html { zoom: 2; } }
 
 body {
@@ -21,6 +23,13 @@ body {
   line-height: 1.45;
 }
 
+/* Phones: less teal around the window, so the zoomed content keeps its width. */
+@media (max-width: 759px) {
+  body { padding: 6px 3px 12px; }
+  .window-body { margin: 6px; }
+  fieldset { padding-left: 6px; padding-right: 6px; }
+}
+
 .window {
   max-width: 460px;
   margin: 0 auto;
@@ -32,6 +41,7 @@ body {
 fieldset {
   border: 1px solid var(--button-shadow);
   border-image: none;
+  min-width: 0;  /* fieldsets default to min-content and would push past narrow screens */
   box-shadow: inset 1px 1px var(--button-highlight), 1px 1px var(--button-highlight);
 }
 
