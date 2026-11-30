@@ -29,3 +29,21 @@ watch_dir = ["src/entry.py", "../entsorgung_rj"]
 # Requests that don't match a file (e.g. /2.ics) fall through to the Python Worker.
 [assets]
 directory = "public"
+
+# Worker Previews for pull requests. Workers Builds runs `npx wrangler preview` for
+# every branch other than main and comments the Preview URL on the PR (setup: see
+# README.md, "Pull request previews"). Previews don't inherit the settings above, so
+# everything the Worker needs is listed again here, pointed at preview-only resources.
+[previews]
+# Shorter cache so calendar changes show up quickly while reviewing.
+vars = { CALENDAR_TTL_SECONDS = "900" }
+# No FEED_STATS binding: preview traffic must not count in the feed statistics
+# (entry.py skips recording when the binding is missing).
+
+# A separate namespace, so a branch can't overwrite production's cached calendars or
+# backend identities. Create it once with
+#   npx wrangler kv namespace create entsorgung-rj-preview-cache
+# and put the returned id here.
+[[previews.kv_namespaces]]
+binding = "CACHE"
+id = "d70a0373a2d8400ca5cdf7324381d6d0"

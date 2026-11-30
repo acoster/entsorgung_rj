@@ -183,3 +183,50 @@ Local development: `npx wrangler dev`.
 
 The `[build]` step in `wrangler.toml` copies `../entsorgung_rj` into `src/` before each
 `dev`/`deploy`, because Python Workers only bundle modules under the entry's directory.
+
+## Pull request previews
+
+Every pull request can get its own [Worker Preview](https://developers.cloudflare.com/workers/previews/):
+an isolated copy of the Worker, its pages and feeds at its own `workers.dev` URL, which
+Cloudflare comments on the PR. Previews are configured in the `[previews]` block of
+`wrangler.toml`:
+
+- **Separate cache.** `CACHE` points at a preview-only KV namespace, so a branch can't
+  overwrite production's cached calendars or backend identities.
+- **No statistics.** There is no `FEED_STATS` binding, so preview traffic isn't counted.
+- **Shorter cache.** `CALENDAR_TTL_SECONDS` is 15 minutes.
+- **Not indexed.** Preview URLs are public, but `workers.dev` Previews send
+  `X-Robots-Tag: noindex`. The pages' canonical links point at production.
+
+One-time setup:
+
+1. **Create the preview KV namespace** and put its id into `[[previews.kv_namespaces]]`
+   in `wrangler.toml` (replacing `REPLACE_WITH_PREVIEW_KV_ID`):
+
+   ```bash
+   cd worker
+   npx wrangler kv namespace create entsorgung-rj-preview-cache
+   ```
+
+2. **Connect the repository to Workers Builds.** In the Cloudflare dashboard go to
+   Workers & Pages → `entsorgung-rj` → Settings → Builds → Connect, and choose
+   `acoster/entsorgung_rj`. Then set:
+
+   | Setting | Value |
+   |---|---|
+   | Production branch | `main` |
+   | Root directory | `worker` |
+   | Build command | *(empty: the `[build]` step in `wrangler.toml` vendors the library)* |
+   | Deploy command | `npx wrangler deploy` |
+   | Builds for non-production branches | enabled |
+   | Preview command | `npx wrangler preview` |
+
+   With this, **merging to `main` deploys production automatically**; you no longer need to
+   run `npx wrangler deploy` by hand.
+
+3. **Turn on Preview URLs** under Settings → Domains & Routes → `workers.dev`. Without this,
+   builds report "No Preview URL".
+
+Open a pull request and the Cloudflare bot comments its Preview URL. Up to 100 Previews
+are kept per Worker on the Free plan, and the least recently deployed is deleted first.
+To delete one by hand, run `npx wrangler preview delete --name <preview-name>`.
