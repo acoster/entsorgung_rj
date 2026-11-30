@@ -57,7 +57,36 @@ fieldset {
 .window-body h2 { margin: 0; font-size: 11px; font-weight: bold; }
 
 a { color: var(--link-blue); }
-a:focus-visible { outline: 1px dotted #000; outline-offset: 1px; }
+/* Accessibility on top of the 98 look ------------------------------------------- */
+
+/* Focus: 98.css uses a 1 px dotted line (and none on some controls). Use a solid
+   2 px ring that is easy to spot; white on the blue title bar. */
+:focus-visible,
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 2px;
+}
+input[type="checkbox"]:focus-visible + label { outline: 2px solid #000; outline-offset: 1px; }
+.title-bar-controls button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+/* Darker end to the title bar gradient: white text keeps at least 4.5:1 (was 4.0:1). */
+.title-bar { background: linear-gradient(90deg, var(--dialog-blue), #0b5c99); }
+
+/* Headings inside group box labels look like plain 98 labels. */
+.window-body legend h2 { display: inline; margin: 0; font: inherit; }
+
+/* High-contrast mode drops box-shadows, which is how 98.css draws every edge. */
+@media (forced-colors: active) {
+  .window, fieldset, button, a.button, select, input, ul.tree-view, ul.suggest,
+  .status-bar-field, .lang a, .lang-hint {
+    border: 1px solid CanvasText;
+  }
+  .lang a[aria-current="page"] { border-width: 3px; }
+  input[type="checkbox"] + label::before { border: 1px solid CanvasText; }
+}
 
 /* Language: two small buttons at the top of the window body. */
 .toolbar {
@@ -110,7 +139,6 @@ a.button {
 }
 a.button.default { box-shadow: var(--default-button-border-raised-outer), var(--default-button-border-raised-inner); }
 a.button:active { box-shadow: var(--border-sunken-outer), var(--border-sunken-inner); padding: 1px 11px 0 13px; }
-a.button:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
 
 .small { color: #404040; }
 
