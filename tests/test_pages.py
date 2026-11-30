@@ -26,6 +26,7 @@ class GeneratedPagesTest(unittest.TestCase):
             text = (build_pages.PUBLIC / name).read_text(encoding="utf-8")
             self.assertIn('<script src="/site.js"></script>', text, name)
             self.assertIn('<link rel="stylesheet" href="/site.css">', text, name)
+            self.assertIn('<link rel="stylesheet" href="/vendor/98/98.css">', text, name)
             self.assertNotIn("function initLanguage", text, f"{name}: use the one in site.js")
         shared = (build_pages.PUBLIC / "site.js").read_text(encoding="utf-8")
         self.assertIn("function initLanguage", shared)

@@ -11,131 +11,43 @@
 <link rel="alternate" hreflang="en" href="https://entsorgung-rappi.coster.li/en/">
 <link rel="alternate" hreflang="x-default" href="https://entsorgung-rappi.coster.li/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="/fonts/archivo.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/vendor/98/98.css">
 <link rel="stylesheet" href="/site.css">
 <style>
-  /* Page-specific; shared tokens and components are in /site.css. */
-  .pick { margin-top: 2.5rem; }
-  .district {
-    position: relative;
-    max-width: 20rem;
-    margin-top: .75rem;
-  }
-  .district select {
-    width: 100%;
-    min-height: 3.2rem;
-    padding: .6rem 2.75rem .6rem 1rem;
-    border: 2px solid var(--ink);
-    border-radius: .35rem;
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-size: 1.15rem;
-    font-weight: 600;
-    appearance: none;
-    cursor: pointer;
-  }
-  /* Our own chevron, since appearance: none removes the native one. */
-  .district::after {
-    content: "";
-    position: absolute;
-    right: 1.1rem;
-    top: 50%;
-    width: .55rem;
-    height: .55rem;
-    border-right: 2px solid var(--ink);
-    border-bottom: 2px solid var(--ink);
-    transform: translateY(-70%) rotate(45deg);
-    pointer-events: none;
-  }
-  .find-district { margin: 1rem 0 0; }
-
-  .panel {
-    margin-top: 2.5rem;
-    padding-top: 1.25rem;
-    border-top: 6px solid var(--ink);
-    max-width: var(--measure);
-  }
+  .district select { min-width: 160px; }
   .panel[hidden] { display: none; }
-  .panel h2 { font-size: 1.7rem; }
-  .panel .district-name {
-    display: inline-block;
-    padding: 0 .3em;
-    background: var(--ink);
-    color: var(--paper);
-    border-radius: .2rem;
-  }
-  .categories { border: 0; margin: 0 0 1.25rem; padding: 0; }
-  .categories legend { padding: 0; margin-bottom: .5rem; font-weight: 600; }
-  .categories label {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-    min-height: 2.5rem;
-    margin: 0 .35rem .35rem 0;
-    padding: 0 .8rem 0 .6rem;
-    border: 1px solid var(--rule);
-    border-radius: 2rem;
-    cursor: pointer;
-  }
-  .categories label:has(input:checked) { border-color: var(--ink); }
-  .categories input { accent-color: var(--ink); width: 1.05rem; height: 1.05rem; margin: 0; }
-  .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
-  @media (max-width: 30rem) { .actions .button { flex: 1 1 100%; } }
-  .url { display: flex; gap: .5rem; }
-  .url input {
-    flex: 1;
-    min-width: 0;
-    min-height: 2.9rem;
-    padding: .5rem .75rem;
-    border: 1px solid var(--rule);
-    border-radius: .35rem;
-    background: var(--lake);
-    color: var(--ink);
-    font: inherit;
-    font-size: .95rem;
-  }
-  .hint { color: var(--ink-soft); font-size: .92rem; margin: .9rem 0 0; }
-
-  .help { margin-top: 3rem; max-width: var(--measure); }
-  details { border-top: 1px solid var(--rule); }
-  details:last-of-type { border-bottom: 1px solid var(--rule); }
-  summary {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: .8rem 0;
-    cursor: pointer;
-    font-weight: 600;
-    list-style: none;
-  }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+"; font-weight: 400; font-size: 1.3rem; line-height: 1; color: var(--ink-soft); }
-  details[open] summary::after { content: "–"; }
-  details ol, details p { margin: 0 0 1rem; }
-  details ol { padding-left: 1.25rem; }
+  .categories { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .categories .field-row { margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .url { display: flex; gap: 6px; align-items: center; }
+  .url input { flex: 1; min-width: 0; color: var(--text-color); }
+  ul.tree-view ol { margin: 4px 0 6px; padding-left: 20px; }
+  ul.tree-view p { margin: 4px 0 6px 16px; }
 </style>
 </head>
 <body>
-<div class="page">
-  <header class="masthead">
-    <a class="site" href="/en/" data-i18n="site">Unofficial waste collection calendar for Rapperswil-Jona</a>
-    <nav class="lang" aria-label="Sprache / Language">
-      <a href="/" hreflang="de" lang="de" data-lang="de">DE</a>
-      <a href="/en/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a>
-    </nav>
-  </header>
-  <p class="lang-hint" id="lang-hint" hidden></p>
-
-  <main>
-    <div class="intro">
-      <h1 data-i18n="title">Collection days in your own calendar</h1>
-      <p class="lead" data-i18n="lead">Household waste, paper, cardboard, green waste and metal: subscribe to your district's dates. They show up in your calendar app and stay up to date on their own.</p>
+<main class="window">
+  <div class="title-bar">
+    <h1 class="title-bar-text" data-i18n="site">Unofficial waste collection calendar for Rapperswil-Jona</h1>
+    <div class="title-bar-controls">
+      <button class="help" type="button" id="help-button" aria-label="Help" data-i18n-aria="help"></button>
     </div>
+  </div>
+  <div class="window-body">
+    <div class="toolbar">
+      <nav class="lang" aria-label="Sprache / Language">
+        <a href="/" hreflang="de" lang="de" data-lang="de">DE</a>
+        <a href="/en/" hreflang="en" lang="en" data-lang="en" aria-current="page">EN</a>
+      </nav>
+    </div>
+    <p class="lang-hint" id="lang-hint" hidden></p>
 
-    <section class="pick">
-      <h2 id="pick-heading" data-i18n="pickDistrict">1. Choose your district (Kreis)</h2>
-      <div class="district">
+    <p class="headline" data-i18n="title">Collection days in your own calendar</p>
+    <p data-i18n="lead">Household waste, paper, cardboard, green waste and metal: subscribe to your district's dates. They show up in your calendar app and stay up to date on their own.</p>
+
+    <fieldset>
+      <legend id="pick-heading" data-i18n="pickDistrict">1. Choose your district (Kreis)</legend>
+      <div class="field-row district">
         <select id="district" aria-labelledby="pick-heading">
           <option value="" disabled selected data-i18n="choose">Choose a district</option>
           <option value="1">Kreis 1</option>
@@ -148,55 +60,55 @@
           <option value="8">Kreis 8</option>
         </select>
       </div>
-      <p class="find-district" data-i18n-html="findDistrict">Don't know your district? <a href="/en/kreis">Look it up by address</a></p>
-    </section>
+      <p class="find-district" data-i18n-html="findDistrict" style="margin: 8px 0 0">Don't know your district? <a href="/en/kreis">Look it up by address</a></p>
+    </fieldset>
 
-    <section class="panel" id="panel" hidden aria-live="polite">
-      <h2 data-i18n-html="addCalendar">2. Add the calendar for <span class="district-name"></span></h2>
-      <fieldset class="categories" id="categories">
-        <legend data-i18n="categories">Waste types</legend>
-      </fieldset>
+    <fieldset class="panel" id="panel" hidden aria-live="polite">
+      <legend data-i18n-html="addCalendar">2. Add the calendar for <span class="district-name"></span></legend>
+      <p data-i18n="categories">Waste types</p>
+      <div class="categories" id="categories"></div>
       <div class="actions">
-        <a class="button primary" id="subscribe" data-i18n="subscribe">Subscribe</a>
+        <a class="button default" id="subscribe" data-i18n="subscribe">Subscribe</a>
         <a class="button" id="google" target="_blank" rel="noopener" data-i18n="google">Google Calendar</a>
         <!-- File name comes from the Worker's Content-Disposition header. -->
         <a class="button" id="download" download data-i18n="download">Download (.ics)</a>
       </div>
       <div class="url">
         <input id="url" type="text" readonly aria-label="Calendar address" data-i18n-aria="urlLabel">
-        <button class="button" id="copy" type="button" data-i18n="copy">Copy</button>
+        <button id="copy" type="button" data-i18n="copy">Copy</button>
       </div>
-      <p class="hint" data-i18n="hint">“Subscribe” opens the calendar app on iPhone, Mac and in Outlook. A subscription stays up to date; a downloaded file does not.</p>
-    </section>
+      <p class="hint small" data-i18n="hint" style="margin: 8px 0 0">“Subscribe” opens the calendar app on iPhone, Mac and in Outlook. A subscription stays up to date; a downloaded file does not.</p>
+    </fieldset>
 
-    <section class="help">
-      <h2 data-i18n="help">Help</h2>
-      <details>
-        <summary data-i18n="helpGoogle">Android / Google Calendar</summary>
-        <ol data-i18n-html="helpGoogleSteps"><li>Click “Google Calendar” and confirm the subscription (ideally on a computer).</li><li>The calendar then also shows up in the Google Calendar app on your phone.</li></ol>
-      </details>
-      <details>
-        <summary data-i18n="helpApple">iPhone, iPad and Mac</summary>
-        <ol data-i18n-html="helpAppleSteps"><li>Tap “Subscribe”.</li><li>Confirm the subscription in the Calendar app.</li></ol>
-      </details>
-      <details>
-        <summary data-i18n="helpOther">Outlook and other calendars</summary>
-        <ol data-i18n-html="helpOtherSteps"><li>Copy the address above.</li><li>In your calendar, choose “Add calendar” → “From internet” or “Subscribe from web” and paste the address.</li></ol>
-      </details>
-      <details>
-        <summary data-i18n="helpDistrict">Which district am I in?</summary>
-        <p data-i18n-html="helpDistrictText">Enter your address in the <a href="/en/kreis">district lookup</a>. The official district map is in the waste collection calendar and in the “Entsorgung RJ” app of the <a href="https://www.rapperswil-jona.ch" target="_blank" rel="noopener">City of Rapperswil-Jona</a>. Event names in the calendar are in German.</p>
-      </details>
-    </section>
-  </main>
+    <fieldset id="help">
+      <legend data-i18n="help">Help</legend>
+      <ul class="tree-view">
+        <li><details>
+          <summary data-i18n="helpGoogle">Android / Google Calendar</summary>
+          <ol data-i18n-html="helpGoogleSteps"><li>Click “Google Calendar” and confirm the subscription (ideally on a computer).</li><li>The calendar then also shows up in the Google Calendar app on your phone.</li></ol>
+        </details></li>
+        <li><details>
+          <summary data-i18n="helpApple">iPhone, iPad and Mac</summary>
+          <ol data-i18n-html="helpAppleSteps"><li>Tap “Subscribe”.</li><li>Confirm the subscription in the Calendar app.</li></ol>
+        </details></li>
+        <li><details>
+          <summary data-i18n="helpOther">Outlook and other calendars</summary>
+          <ol data-i18n-html="helpOtherSteps"><li>Copy the address above.</li><li>In your calendar, choose “Add calendar” → “From internet” or “Subscribe from web” and paste the address.</li></ol>
+        </details></li>
+        <li><details>
+          <summary data-i18n="helpDistrict">Which district am I in?</summary>
+          <p data-i18n-html="helpDistrictText">Enter your address in the <a href="/en/kreis">district lookup</a>. The official district map is in the waste collection calendar and in the “Entsorgung RJ” app of the <a href="https://www.rapperswil-jona.ch" target="_blank" rel="noopener">City of Rapperswil-Jona</a>. Event names in the calendar are in German.</p>
+        </details></li>
+      </ul>
+    </fieldset>
 
-  <footer>
-    <p data-i18n="disclaimer">Unofficial project, not affiliated with the City of Rapperswil-Jona or AdaptIT GmbH. No guarantee of accuracy; the official waste collection calendar is authoritative. Dates are refreshed every few hours. No cookies; anonymous usage statistics via Cloudflare.</p>
-    <ul>
-      <li><a href="https://github.com/acoster/entsorgung_rj" data-i18n="source">Source code on GitHub</a></li>
-    </ul>
-  </footer>
-</div>
+    <p class="small" data-i18n="disclaimer">Unofficial project, not affiliated with the City of Rapperswil-Jona or AdaptIT GmbH. No guarantee of accuracy; the official waste collection calendar is authoritative. Dates are refreshed every few hours. No cookies; anonymous usage statistics via Cloudflare.</p>
+  </div>
+  <div class="status-bar">
+    <p class="status-bar-field" data-i18n="ready">Ready</p>
+    <p class="status-bar-field"><a href="https://github.com/acoster/entsorgung_rj" data-i18n="source">Source code on GitHub</a></p>
+  </div>
+</main>
 
 <script src="/site.js"></script>
 <script>
@@ -215,6 +127,7 @@
       lead: "Kehricht, Papier, Karton, Grüngut und Metall: Abonnieren Sie die Termine Ihres Kreises. "
         + "Sie erscheinen in Ihrer Kalender-App und bleiben automatisch aktuell.",
       pickDistrict: "1. Kreis wählen",
+      ready: "Bereit",
       choose: "Kreis auswählen",
       findDistrict: 'Kreis unbekannt? <a href="/kreis">Mit Ihrer Adresse nachschlagen</a>',
       addCalendar: '2. Kalender für <span class="district-name"></span> hinzufügen',
@@ -257,6 +170,7 @@
       lead: "Household waste, paper, cardboard, green waste and metal: subscribe to your district's dates. "
         + "They show up in your calendar app and stay up to date on their own.",
       pickDistrict: "1. Choose your district (Kreis)",
+      ready: "Ready",
       choose: "Choose a district",
       findDistrict: 'Don\'t know your district? <a href="/en/kreis">Look it up by address</a>',
       addCalendar: '2. Add the calendar for <span class="district-name"></span>',
@@ -304,16 +218,17 @@
       .map((id) => [id, document.getElementById(id)]),
   );
 
-  const catFieldset = document.getElementById("categories");
+  const catBox = document.getElementById("categories");
   const catNames = {};
   const catInputs = CATEGORIES.map((id) => {
+    // 98.css draws the checkbox on the label, so input and label are siblings.
     const input = Object.assign(document.createElement("input"), {
-      type: "checkbox", value: String(id), checked: true,
+      type: "checkbox", value: String(id), checked: true, id: `cat-${id}`,
     });
-    const label = document.createElement("label");
-    catNames[id] = document.createElement("span");
-    label.append(input, catNames[id]);
-    catFieldset.append(label);
+    const row = Object.assign(document.createElement("div"), { className: "field-row" });
+    catNames[id] = Object.assign(document.createElement("label"), { htmlFor: `cat-${id}` });
+    row.append(input, catNames[id]);
+    catBox.append(row);
     input.addEventListener("change", () => {
       // Keep at least one category selected; none would be an empty calendar.
       if (!catInputs.some((i) => i.checked)) input.checked = true;
@@ -389,6 +304,9 @@
   CATEGORIES.forEach((id) => { catNames[id].textContent = t("cat")[id]; });
   els.copy.textContent = t("copy");
   initLanguage();
+  document.getElementById("help-button").addEventListener("click", () => {
+    document.getElementById("help").scrollIntoView({ behavior: "smooth" });
+  });
 
   let initial = Number((location.hash.match(/^#kreis-(\d+)$/) || [])[1]);
   if (!initial) { try { initial = Number(localStorage.getItem("kreis")); } catch {} }
