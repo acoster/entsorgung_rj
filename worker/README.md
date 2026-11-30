@@ -3,8 +3,8 @@
 Serves the Rapperswil-Jona waste collection calendar for each district as iCalendar:
 
 ```
-GET /                    # landing page (German/English): pick a district, subscribe / download / copy URL
-GET /kreis               # address lookup (German/English): which district is my address in?
+GET /                    # landing page (German; English at /en/): pick a district, subscribe / download / copy URL
+GET /kreis               # address lookup (German; English at /en/kreis): which district is my address in?
 GET /1.ics … /8.ics      # Kreis 1 … Kreis 8
 GET /2.ics?categories=2,5            # only Kehricht and Papier
 GET /2.ics?categories=kehricht,papier  # same, by name
@@ -23,20 +23,44 @@ includes all categories. Unknown categories return `400`.
 | 4 | `metall` | Metall |
 | 5 | `papier` | Papier |
 
-The landing page is a single static file, [`public/index.html`](./public/index.html), served
+The landing page is a static file, [`public/index.html`](./public/index.html), served
 via Workers static assets, alongside [`public/sitemap.xml`](./public/sitemap.xml) and
-[`public/robots.txt`](./public/robots.txt). Both hard-code `https://entsorgung-rappi.coster.li`;
-change them if you deploy elsewhere. It is delivered from the edge without running the Python Worker;
+[`public/robots.txt`](./public/robots.txt). The pages, sitemap and robots.txt hard-code
+`https://entsorgung-rappi.coster.li`; change them if you deploy elsewhere. It is delivered from the edge without running the Python Worker;
 any path that isn't a file (e.g. `/2.ics`) falls through to the Worker.
 
 Subscribe to e.g. `https://entsorgung-rj.<your-subdomain>.workers.dev/2.ics` in any calendar app.
 
+### Languages
+
+Every page has one URL per language, so search engines index both instead of treating
+them as duplicates:
+
+| German (also `x-default`) | English |
+|---|---|
+| `/` (`public/index.html`) | `/en/` (`public/en/index.html`) |
+| `/kreis` (`public/kreis.html`) | `/en/kreis` (`public/en/kreis.html`) |
+
+Each page names itself as `rel="canonical"` and links the other language with `hreflang`;
+the sitemap lists all four.
+
+- **The German files are the source.** The English ones are generated from them:
+  `python -m tools.build_pages`. The generator writes the `STRINGS.en` text from each
+  page's script into the HTML and applies the `data-en-*` attributes (title, description,
+  canonical URL, links). A test fails if the generated files are out of date, so edit the
+  German file and the `STRINGS` table, then rerun the generator.
+- **Switching.** The DE/EN links go to the other page and keep `#kreis-<n>`. The choice
+  is saved in `localStorage` (`lang`) and later visits go straight to that language. Old
+  `?lang=en` links redirect to `/en/`. A first-time visitor whose browser prefers the
+  other language gets a "This page is also available in English" hint instead of an
+  automatic switch, so crawlers always see the language of the URL.
+
 ## Address lookup (`/kreis`)
 
 [`public/kreis.html`](./public/kreis.html) is a second static page. Workers static assets
-serve it at `/kreis`; `/kreis.html` redirects there. The landing page links to it, and its
-result links back to `/#kreis-<n>`, which preselects that district. Both pages share the
-language switch and the saved `lang` choice, and pass `?lang=` along on these links.
+serve it at `/kreis` (English: `/en/kreis`); `/kreis.html` redirects there. The landing page
+links to it, and its result links back to `/#kreis-<n>` (or `/en/#kreis-<n>`), which
+preselects that district.
 
 Everything runs in the browser:
 
@@ -127,8 +151,9 @@ curl "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/analytics_engine
 [`tools/check_instance.py`](../tools/check_instance.py) against the live instance every 6
 hours (and on demand from the Actions tab). It fails, and GitHub emails you, when:
 
-- the landing page or any district feed doesn't load or isn't a valid calendar;
-- the address lookup page doesn't load, or `/kreise.geojson` is invalid or misses a district;
+- any district feed doesn't load or isn't a valid calendar;
+- a page (`/`, `/en/`, `/kreis`, `/en/kreis`) doesn't load or doesn't name itself as canonical;
+- `/kreise.geojson` is invalid or misses a district;
 - a feed is served from a stale cache (`X-Calendar-Cache: stale`, i.e. the city's backend
   has been failing for longer than the 4-hour refresh);
 - a district has no collection in the next 21 days (e.g. the backend's data or format changed);

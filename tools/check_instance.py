@@ -6,9 +6,10 @@ non-zero if anything looks wrong. Run by `.github/workflows/monitor.yml`:
     python -m tools.check_instance https://entsorgung-rappi.coster.li
 
 Checks:
-* `/` serves the landing page.
-* `/kreis` serves the address lookup and `/kreise.geojson` has a polygon for every
-  district.
+* `/` and `/en/` serve the landing page, `/kreis` and `/en/kreis` the address
+  lookup, each declaring itself as the canonical URL (otherwise search engines treat
+  the languages as duplicates);
+* `/kreise.geojson` has a polygon for every district.
 * Every district feed (`/1.ics` … `/8.ics`) returns a valid calendar served from
   a fresh cache (`X-Calendar-Cache: ok`, so upstream is reachable), with at
   least one collection in the next `--horizon-days` days.
@@ -29,6 +30,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
 
@@ -162,6 +164,25 @@ def check_feed(
     return events
 
 
+# (path, name, text the page must contain)
+PAGES = [
+    ("/", "landing page", "entsorgung"),
+    ("/en/", "landing page (English)", "entsorgung"),
+    ("/kreis", "district lookup page", "kreise.geojson"),
+    ("/en/kreis", "district lookup page (English)", "kreise.geojson"),
+]
+_CANONICAL = re.compile(r'<link rel="canonical" href="([^"]*)"')
+
+
+def check_page(report: Report, resp: Fetched, path: str, name: str, marker: str) -> None:
+    """A page must load and name itself as canonical (same path, any host)."""
+    if not report.check(resp.status == 200 and marker in resp.body.lower(), name, f"HTTP {resp.status}"):
+        return
+    m = _CANONICAL.search(resp.body)
+    canonical = urllib.parse.urlsplit(m.group(1)).path if m else None
+    report.check(canonical == path, f"{name} canonical", f"expected {path}, got {canonical}")
+
+
 def check_kreise(report: Report, resp: Fetched, districts: int) -> None:
     """`/kreise.geojson` must be a FeatureCollection with a polygon for every district."""
     if not report.check(resp.status == 200, "/kreise.geojson status", f"HTTP {resp.status}"):
@@ -193,19 +214,8 @@ def run(
     today = today or dt.date.today()
     report = Report()
 
-    page = get(f"{base}/")
-    report.check(
-        page.status == 200 and "entsorgung" in page.body.lower(),
-        "landing page",
-        f"HTTP {page.status}",
-    )
-
-    lookup = get(f"{base}/kreis")
-    report.check(
-        lookup.status == 200 and "kreise.geojson" in lookup.body,
-        "district lookup page",
-        f"HTTP {lookup.status}",
-    )
+    for path, name, marker in PAGES:
+        check_page(report, get(f"{base}{path}"), path, name, marker)
     check_kreise(report, get(f"{base}/kreise.geojson"), districts)
 
     for district in range(1, districts + 1):

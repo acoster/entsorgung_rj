@@ -38,6 +38,11 @@ def calendar(items=ITEMS, *, cache="ok", filename="entsorgung-kreis-2.ics") -> F
     )
 
 
+def page(path: str, body: str) -> Fetched:
+    canonical = f'<link rel="canonical" href="https://entsorgung-rappi.coster.li{path}">'
+    return Fetched(200, {}, canonical + body)
+
+
 def kreise(districts=range(1, 9)) -> Fetched:
     square = [[[8.8, 47.2], [8.9, 47.2], [8.9, 47.3], [8.8, 47.2]]]
     features = [
@@ -60,10 +65,10 @@ class FakeSite:
         self.requested.append(path)
         if path in self.overrides:
             return self.overrides[path]
-        if path == "/":
-            return Fetched(200, {}, "<title>Entsorgungskalender</title>")
-        if path == "/kreis":
-            return Fetched(200, {}, 'fetch("/kreise.geojson")')
+        if path in ("/", "/en/"):
+            return page(path, "<title>Entsorgungskalender</title>")
+        if path in ("/kreis", "/en/kreis"):
+            return page(path, 'fetch("/kreise.geojson")')
         if path == "/kreise.geojson":
             return kreise()
         if path == "/2.ics?categories=papier":
@@ -95,6 +100,15 @@ class TestCheckInstance(unittest.TestCase):
         self.assertEqual(report.failed, [])
         self.assertIn("/8.ics", site.requested)
         self.assertIn("/kreise.geojson", site.requested)
+        self.assertIn("/en/kreis", site.requested)
+
+    def test_pages_must_be_their_own_canonical(self) -> None:
+        failed = "\n".join(run(BASE, today=TODAY, get=FakeSite(**{
+            "/en/": Fetched(200, {}, '<link rel="canonical" href="https://x.example/">Entsorgung'),
+            "/kreis": Fetched(200, {}, 'fetch("/kreise.geojson")'),
+        })).failed)
+        self.assertIn("landing page (English) canonical: expected /en/, got /", failed)
+        self.assertIn("district lookup page canonical: expected /kreis, got None", failed)
 
     def test_district_lookup_problems(self) -> None:
         failed = "\n".join(run(BASE, today=TODAY, get=FakeSite(**{
