@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import unittest
 
 from tools import build_pages
@@ -20,6 +21,20 @@ class GeneratedPagesTest(unittest.TestCase):
         self.assertIn('<a href="/en/kreis">Look it up by address</a>', page)
         self.assertNotIn("data-en-", page)
         self.assertNotIn(">Kopieren<", page)
+
+    def test_link_previews_match_each_page(self) -> None:
+        public = build_pages.PUBLIC
+        for name in ("index.html", "kreis.html", "en/index.html", "en/kreis.html"):
+            text = (public / name).read_text(encoding="utf-8")
+            meta = dict(re.findall(r'<meta property="(og:[\w:]+)" content="([^"]*)"', text))
+            canonical = re.search(r'<link rel="canonical" href="([^"]*)"', text).group(1)
+            self.assertEqual(meta["og:url"], canonical, name)
+            image = meta["og:image"].removeprefix("https://entsorgung-rappi.coster.li/")
+            self.assertTrue((public / image).is_file(), f"{name}: {image} missing")
+            english = name.startswith("en/")
+            self.assertEqual(meta["og:locale"], "en_GB" if english else "de_CH", name)
+            self.assertEqual(image.endswith("-en.png"), english, name)
+            self.assertIn('<meta name="twitter:card" content="summary_large_image">', text)
 
     def test_pages_load_the_shared_script_and_styles(self) -> None:
         for name in ("index.html", "kreis.html"):

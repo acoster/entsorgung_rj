@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+  Template for the link-preview images in worker/public/og/ (1200 × 630).
+  Rendered by tools/og/render.py; ?page=home|kreis&lang=de|en picks the text.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../worker/public/vendor/98/98.css">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background: #008080;
+    font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+    -webkit-font-smoothing: none;
+    display: grid;
+    place-items: center;
+  }
+  .stage { zoom: 2; }
+  .window { width: 520px; }
+  .title-bar { background: linear-gradient(90deg, var(--dialog-blue), #0b5c99); }
+  .title-bar-text { font-size: 11px; }
+  .window-body { margin: 10px 12px 12px; font-size: 11px; }
+  h1 { margin: 0 0 6px; font-size: 22px; line-height: 1.1; }
+  p { margin: 0 0 10px; line-height: 1.45; }
+  fieldset { border: 1px solid var(--button-shadow); border-image: none;
+             box-shadow: inset 1px 1px var(--button-highlight), 1px 1px var(--button-highlight); }
+  .row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  select, input[type=text] { width: 180px; }
+  button { min-width: 90px; }
+  .status-bar { margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="window">
+    <div class="title-bar">
+      <div class="title-bar-text" id="win"></div>
+      <div class="title-bar-controls"><button aria-label="Help" class="help"></button></div>
+    </div>
+    <div class="window-body">
+      <h1 id="h"></h1>
+      <p id="lead"></p>
+      <fieldset>
+        <legend id="legend"></legend>
+        <div class="row" id="row"></div>
+      </fieldset>
+    </div>
+    <div class="status-bar">
+      <p class="status-bar-field" id="status"></p>
+      <p class="status-bar-field">entsorgung-rappi.coster.li</p>
+    </div>
+  </div>
+</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const page = q.get("page") || "home", lang = q.get("lang") || "de";
+  const T = {
+    de: {
+      home: { win: "Inoffizieller Abfuhrkalender für Rapperswil-Jona", h: "Abfuhrtermine direkt im Kalender",
+              lead: "Kehricht, Papier, Karton, Grüngut und Metall als Kalender-Abo für jeden Kreis.",
+              legend: "1. Kreis wählen", row: '<select><option>Kreis 1–8</option></select><button>Abonnieren</button>' },
+      kreis: { win: "Kreis-Suche", h: "Welcher Kreis?",
+               lead: "Adresse in Rapperswil-Jona eingeben und den Entsorgungskreis finden.",
+               legend: "Adresse", row: '<input type="text" value="Neue Jonastrasse 59"><button>Suchen</button>' },
+      status: "Inoffiziell",
+    },
+    en: {
+      home: { win: "Unofficial waste collection calendar for Rapperswil-Jona", h: "Collection days in your own calendar",
+              lead: "Household waste, paper, cardboard, green waste and metal as a calendar subscription.",
+              legend: "1. Choose your district (Kreis)", row: '<select><option>Kreis 1–8</option></select><button>Subscribe</button>' },
+      kreis: { win: "District lookup", h: "Which district am I in?",
+               lead: "Enter an address in Rapperswil-Jona to find its waste collection district.",
+               legend: "Address", row: '<input type="text" value="Neue Jonastrasse 59"><button>Look up</button>' },
+      status: "Unofficial",
+    },
+  };
+  const t = T[lang][page];
+  for (const k of ["win", "h", "lead", "legend"]) document.getElementById(k).textContent = t[k];
+  document.getElementById("row").innerHTML = t.row;
+  document.getElementById("status").textContent = T[lang].status;
+</script>
+</body>
+</html>
