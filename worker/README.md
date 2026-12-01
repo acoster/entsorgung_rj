@@ -39,6 +39,15 @@ any path that isn't a file (e.g. `/2.ics`) falls through to the Worker.
 
 Subscribe to e.g. `https://entsorgung-rj.<your-subdomain>.workers.dev/2.ics` in any calendar app.
 
+### Link previews
+
+Each page has Open Graph tags (title, description, URL and a 1200 × 630 image), so links
+shared in chat apps and social media show a preview in the page's language. The images in
+[`public/og/`](./public/og/) and `public/apple-touch-icon.png` are rendered from
+[`tools/og/card.html`](../tools/og/card.html) with `python tools/og/render.py` (needs
+Playwright, dev only). Rerun it when the wording on the cards changes. A test checks that
+every page's `og:url` matches its canonical URL and that its image exists.
+
 ### Languages
 
 Every page has one URL per language, so search engines index both instead of treating
