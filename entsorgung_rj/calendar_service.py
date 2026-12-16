@@ -101,10 +101,13 @@ class DistrictCalendarService:
         self,
         district_id: int,
         categories: Iterable[WasteCategory | int] | None = None,
+        *,
+        repair_cafes: bool = False,
     ) -> CalendarResult:
         """Return the district's calendar, refreshing it from upstream if stale.
 
         Only events in `categories` are included; empty or `None` means all.
+        `repair_cafes` adds the Repair Café dates.
         Raises `DistrictNotFoundError` for unknown districts and `ApiError`
         when upstream fails and no cached copy is available.
         """
@@ -127,6 +130,7 @@ class DistrictCalendarService:
             cached["district_name"],
             filter_by_categories(cached["items"], categories),
             now=dt.datetime.fromtimestamp(cached["fetched_at"], dt.timezone.utc),
+            repair_cafes=repair_cafes,
         )
         return CalendarResult(ics=ics, fetched_at=cached["fetched_at"], stale=stale)
 

@@ -3,6 +3,7 @@
 Routes:
     GET /<district-id>.ics                    e.g. /2.ics for "Kreis 2"
     GET /<district-id>.ics?categories=1,5     only the given waste categories
+    GET /<district-id>.ics?repaircafe=1       also the Repair Café dates
 
 Each GET of a feed is also counted in Workers Analytics Engine (`FEED_STATS`
 binding, see `entsorgung_rj.feed_stats`), without IPs or full user agents; only
@@ -10,7 +11,8 @@ the client's ASN and country are taken from `request.cf`.
 
 `categories` takes comma-separated IDs or names of `WasteCategory` (1=karton,
 2=kehricht, 3=gruengut, 4=metall, 5=papier) and may be repeated. Omitted or
-empty means all categories.
+empty means all categories. `repaircafe=1` (or `true`, `yes`, `on`) adds the Repair
+Café dates from `entsorgung_rj.repair_cafe`, the same for every district.
 
 All state lives in the `CACHE` KV namespace (see `entsorgung_rj.calendar_service`):
 one long-lived upstream identity per district, the regions list, and each district's
@@ -37,7 +39,8 @@ from entsorgung_rj.ical import calendar_filename
 from entsorgung_rj.models import ApiError, parse_categories
 
 _PATH_RE = re.compile(r"^/(\d{1,3})\.ics$")
-_KV_MIN_TTL = 60  # Workers KV rejects expirationTtl < 60s
+_KV_MIN_TTL = 60
+_TRUTHY = {"1", "true", "yes", "on"}  # Workers KV rejects expirationTtl < 60s
 
 
 class WorkersKVStore:
@@ -111,8 +114,12 @@ class Default(WorkerEntrypoint):
 
     async def _calendar(self, request, url, district_id: int):
         """Return `(response, categories label, cache state)` for a feed request."""
+        query = parse_qs(url.query)
+        repair_cafes = any(
+            v.strip().lower() in _TRUTHY for v in query.get("repaircafe", [])
+        )
         try:
-            categories = parse_categories(parse_qs(url.query).get("categories"))
+            categories = parse_categories(query.get("categories"))
         except ValueError as exc:
             return _text(f"{exc}\n", 400), "invalid", "none"
         label = categories_label(categories)
@@ -124,7 +131,11 @@ class Default(WorkerEntrypoint):
         )
 
         try:
-            result = await service.get_calendar(district_id, categories)
+            result = await service.get_calendar(
+                district_id,
+                categories,
+                repair_cafes=repair_cafes,
+            )
         except DistrictNotFoundError as exc:
             return _text(f"{exc}\n", 404), label, "none"
         except ApiError as exc:

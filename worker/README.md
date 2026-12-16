@@ -8,6 +8,7 @@ GET /kreis               # address lookup (German; English at /en/kreis): which 
 GET /1.ics … /8.ics      # Kreis 1 … Kreis 8
 GET /2.ics?categories=2,5            # only Kehricht and Papier
 GET /2.ics?categories=kehricht,papier  # same, by name
+GET /2.ics?repaircafe=1              # add the Repair Café dates
 ```
 
 `categories` filters the events by waste category (`WasteCategory` in
@@ -22,6 +23,14 @@ includes all categories. Unknown categories return `400`.
 | 3 | `gruengut` | Grüngut |
 | 4 | `metall` | Metall |
 | 5 | `papier` | Papier |
+
+`repaircafe=1` (also `true`, `yes`, `on`) adds the Repair Café dates: Repair Café RJ at
+the Kinder- und Jugendzentrum / coredump.ch in Jona (Saturdays 10:00–15:00) and Repair
+Café @ OST on the Rapperswil campus (Thursdays 15:00–18:00). They are timed events in
+`Europe/Zurich`, the same for every district, and combine with `categories`. The backend
+doesn't publish them, so they come from the city's printed calendar and are listed in
+[`entsorgung_rj/repair_cafe.py`](../entsorgung_rj/repair_cafe.py); update that list when
+the new calendar comes out.
 
 The landing page is a static file, [`public/index.html`](./public/index.html), served
 via Workers static assets, alongside [`public/sitemap.xml`](./public/sitemap.xml) and

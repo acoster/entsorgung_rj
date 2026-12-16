@@ -49,6 +49,7 @@ feed directly in any calendar app:
 ```
 https://entsorgung-rappi.coster.li/2.ics                             # Kreis 2, all categories
 https://entsorgung-rappi.coster.li/2.ics?categories=kehricht,papier  # only Kehricht and Papier
+https://entsorgung-rappi.coster.li/2.ics?repaircafe=1                # plus the Repair Café dates
 ```
 
 [`worker/`](./worker) contains the Python Worker behind it, which serves `GET /1.ics` …

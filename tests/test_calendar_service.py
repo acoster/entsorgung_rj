@@ -130,6 +130,16 @@ class TestDistrictCalendarService(unittest.IsolatedAsyncioTestCase):
         self.assertIn("schedule:2", self.store.data)
         self.assertIsNone(self.store.ttls["identity:2"])
 
+    async def test_repair_cafes_share_the_cached_schedule(self) -> None:
+        plain = await self.service.get_calendar(2)
+        self.backend.requests.clear()
+        with_cafes = await self.service.get_calendar(2, repair_cafes=True)
+
+        self.assertEqual(self.backend.requests, [])
+        self.assertNotIn("Repair Café", plain.ics)
+        self.assertIn("SUMMARY:Repair Café RJ", with_cafes.ics)
+        self.assertIn("SUMMARY:Papier R2", with_cafes.ics)
+
     async def test_fresh_cache_hit_makes_no_requests(self) -> None:
         first = await self.service.get_calendar(2)
         self.backend.requests.clear()
