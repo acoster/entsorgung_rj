@@ -63,7 +63,8 @@ class TestIcal(unittest.TestCase):
         self.assertEqual(lines[-2], "END:VCALENDAR")
 
     def test_format_ics_custom_cal_name_prodid_and_naive_now(self) -> None:
-        now_naive = dt.datetime(2026, 1, 2, 3, 4, 5)
+        # Naive on purpose: format_ics must treat it as UTC.
+        now_naive = dt.datetime(2026, 1, 2, 3, 4, 5)  # noqa: DTZ001
         ics = format_ics(
             "Kreis 1",
             [],
