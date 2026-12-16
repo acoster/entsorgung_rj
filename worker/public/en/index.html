@@ -82,6 +82,10 @@
       <legend><h2 data-i18n-html="addCalendar">2. Add the calendar for <span class="district-name"></span></h2></legend>
       <p data-i18n="categories">Waste types</p>
       <div class="categories" id="categories"></div>
+      <div class="field-row" style="margin-top: 8px">
+        <input type="checkbox" id="repaircafe">
+        <label for="repaircafe" data-i18n="repairCafe">Repair Café dates (Jona and OST)</label>
+      </div>
       <div class="actions">
         <a class="button default" id="subscribe" data-i18n="subscribe">Subscribe</a>
         <a class="button" id="google" target="_blank" rel="noopener" data-i18n="google">Google Calendar</a>
@@ -147,6 +151,7 @@
       findDistrict: 'Kreis unbekannt? <a href="/kreis">Mit Ihrer Adresse nachschlagen</a>',
       addCalendar: '2. Kalender für <span class="district-name"></span> hinzufügen',
       categories: "Abfallarten",
+      repairCafe: "Repair-Café-Termine (Jona und OST)",
       subscribe: "Abonnieren",
       google: "Google Kalender",
       download: "Herunterladen (.ics)",
@@ -190,6 +195,7 @@
       findDistrict: 'Don\'t know your district? <a href="/en/kreis">Look it up by address</a>',
       addCalendar: '2. Add the calendar for <span class="district-name"></span>',
       categories: "Waste types",
+      repairCafe: "Repair Café dates (Jona and OST)",
       subscribe: "Subscribe",
       google: "Google Calendar",
       download: "Download (.ics)",
@@ -266,6 +272,13 @@
     if (!catInputs.some((i) => i.checked)) catInputs.forEach((i) => { i.checked = true; });
   } catch {}
 
+  const repairBox = document.getElementById("repaircafe");
+  try { repairBox.checked = localStorage.getItem("repaircafe") === "1"; } catch {}
+  repairBox.addEventListener("change", () => {
+    try { localStorage.setItem("repaircafe", repairBox.checked ? "1" : ""); } catch {}
+    if (current) select(current, false);
+  });
+
   picker.addEventListener("change", () => {
     const n = Number(picker.value);
     if (n) select(n, true);
@@ -274,7 +287,10 @@
   function select(n, remember) {
     current = n;
     const cats = selectedCategories();
-    const query = cats.length ? `?categories=${cats.join(",")}` : "";
+    const params = [];
+    if (cats.length) params.push(`categories=${cats.join(",")}`);
+    if (repairBox.checked) params.push("repaircafe=1");
+    const query = params.length ? `?${params.join("&")}` : "";
     const httpsUrl = `${location.origin}/${n}.ics${query}`;
     const webcalUrl = httpsUrl.replace(/^https?:/, "webcal:");
     picker.value = String(n);

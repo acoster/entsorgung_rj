@@ -6,6 +6,7 @@ import datetime as dt
 from typing import TYPE_CHECKING, Any
 
 from entsorgung_rj.models import WasteCategory, get_category_name, parse_schedule_date
+from entsorgung_rj.repair_cafe import DESCRIPTION, REPAIR_CAFES, TZID, VTIMEZONE
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -48,8 +49,13 @@ def format_ics(
     cal_name: str | None = None,
     prodid: str = ICS_PRODID,
     now: dt.datetime | None = None,
+    repair_cafes: bool = False,
 ) -> str:
-    """Format collection schedules as an RFC 5545 iCalendar (.ics) document."""
+    """Format collection schedules as an RFC 5545 iCalendar (.ics) document.
+
+    With `repair_cafes`, the Repair Café dates (see `entsorgung_rj.repair_cafe`)
+    are added as timed events.
+    """
     timestamp = now or dt.datetime.now(dt.timezone.utc)
     if timestamp.tzinfo is None:
         timestamp = timestamp.replace(tzinfo=dt.timezone.utc)
@@ -64,6 +70,8 @@ def format_ics(
         f"PRODID:{prodid}",
         f"X-WR-CALNAME:{calendar_name}",
     ]
+    if repair_cafes:
+        lines.extend(VTIMEZONE)
     for item in schedules:
         date = parse_schedule_date(item)
         next_day = date + dt.timedelta(days=1)
@@ -83,8 +91,33 @@ def format_ics(
                 "END:VEVENT",
             ],
         )
+    if repair_cafes:
+        lines.extend(_repair_cafe_events(now_stamp))
     lines.append("END:VCALENDAR")
     return "\r\n".join(lines) + "\r\n"
+
+
+def _repair_cafe_events(now_stamp: str) -> list[str]:
+    lines: list[str] = []
+    for cafe in REPAIR_CAFES:
+        start = dt.datetime.combine(cafe.date, cafe.start)
+        end = dt.datetime.combine(cafe.date, cafe.end)
+        lines.extend(
+            [
+                "BEGIN:VEVENT",
+                f"UID:{cafe.uid}",
+                f"DTSTAMP:{now_stamp}",
+                f"DTSTART;TZID={TZID}:{start:%Y%m%dT%H%M%S}",
+                f"DTEND;TZID={TZID}:{end:%Y%m%dT%H%M%S}",
+                f"SUMMARY:{escape_ics_text(cafe.title)}",
+                f"LOCATION:{escape_ics_text(cafe.location)}",
+                f"DESCRIPTION:{escape_ics_text(DESCRIPTION)}",
+            ],
+        )
+        if cafe.url:
+            lines.append(f"URL:{cafe.url}")
+        lines.append("END:VEVENT")
+    return lines
 
 
 def format_schedule_ics(

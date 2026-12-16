@@ -12,6 +12,7 @@ from entsorgung_rj.ical import (
     format_schedule_ics,
 )
 from entsorgung_rj.models import DistrictSchedule, WasteCategory
+from entsorgung_rj.repair_cafe import REPAIR_CAFES
 
 
 class TestIcal(unittest.TestCase):
@@ -96,3 +97,46 @@ class TestIcal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRepairCafes(unittest.TestCase):
+    def _ics(self, **kwargs) -> str:
+        return format_ics(
+            "Kreis 2",
+            [],
+            now=dt.datetime(2026, 12, 16, tzinfo=dt.timezone.utc),
+            **kwargs,
+        )
+
+    def test_off_by_default(self) -> None:
+        ics = self._ics()
+        self.assertNotIn("Repair", ics)
+        self.assertNotIn("VTIMEZONE", ics)
+
+    def test_events_with_local_times_and_address(self) -> None:
+        ics = self._ics(repair_cafes=True)
+        self.assertEqual(ics.count("BEGIN:VEVENT"), 7)
+        self.assertEqual(ics.count("SUMMARY:Repair Café RJ"), 5)
+        self.assertEqual(ics.count("SUMMARY:Repair Café @ OST"), 2)
+        self.assertIn("BEGIN:VTIMEZONE\r\nTZID:Europe/Zurich", ics)
+        self.assertLess(ics.index("END:VTIMEZONE"), ics.index("BEGIN:VEVENT"))
+        self.assertIn(
+            "DTSTART;TZID=Europe/Zurich:20270220T100000\r\n"
+            "DTEND;TZID=Europe/Zurich:20270220T150000",
+            ics,
+        )
+        self.assertIn(
+            "DTSTART;TZID=Europe/Zurich:20271111T150000\r\n"
+            "DTEND;TZID=Europe/Zurich:20271111T180000",
+            ics,
+        )
+        self.assertIn(r"Eichwiesstrasse 4\, 8645 Jona", ics)
+        self.assertIn(r"Gebäude 1\, Oberseestrasse 10\, 8640 Rapperswil", ics)
+        self.assertIn("URL:https://www.ost.ch/nachhaltigkeitswoche", ics)
+        self.assertIn("UID:repaircafe-ost-20270520@entsorgung-rj", ics)
+
+    def test_weekdays_match_flyer(self) -> None:
+        # RJ sessions are on Saturdays, OST sessions on Thursdays.
+        for cafe in REPAIR_CAFES:
+            expected = 3 if "OST" in cafe.title else 5
+            self.assertEqual(cafe.date.weekday(), expected, cafe)
