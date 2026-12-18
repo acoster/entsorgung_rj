@@ -7,12 +7,12 @@ name = "entsorgung-rj"
 version = "0.1.0"
 description = "Unofficial client and iCalendar exporter for the Rapperswil-Jona waste collection calendar"
 readme = "README.md"
-license = { text = "MIT" }
+license = { text = "Apache-2.0" }
 authors = [{ name = "Alex Coster" }]
 requires-python = ">=3.10"
 dependencies = []
 classifiers = [
-    "License :: OSI Approved :: MIT License",
+    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
 ]
